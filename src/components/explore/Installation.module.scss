@@ -4,23 +4,49 @@
 // layer scales them, so sizes here are "physical" (≈ 1 CSS px per 1 cm) and
 // never depend on the viewport — a board keeps its proportions, and so its
 // camera framing, on every screen.
-$ink: #182126;
-$ink-2: #4b5459;
-$ink-3: #626a70;
+//
+// Type: Satoshi for display, Geist for text, IBM Plex Mono for labels. Sizes
+// are large because the camera frames each board to most of the viewport:
+// boards are kept short (≈ 2 : 1) so the reading camera can come close.
+$ink: #161d21;
+$ink-2: #434c51;
+$ink-3: #677075;
 $rule: rgba(157, 163, 163, 0.45);
 $rule-soft: rgba(157, 163, 163, 0.26);
 $tile-bg: #f1f0eb;
 $tile-line: #d9dbd7;
 $bronze-line: #a67836;
 
+@mixin board-display($size, $weight: 700) {
+  font-family: $font-display;
+  font-size: $size;
+  font-weight: $weight;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  color: $ink;
+  text-wrap: balance;
+}
+
+@mixin board-label($size: 14px) {
+  font-family: $font-mono;
+  font-size: $size;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
 .board {
   background: #f9f8f4;
   color: $ink;
   border: 1px solid #c4c9c8;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 7px #f9f8f4, inset 0 0 0 8px rgba(157, 163, 163, 0.3);
-  font-size: 17px;
-  line-height: 1.55;
+  box-shadow:
+    inset 0 0 0 7px #f9f8f4,
+    inset 0 0 0 8px rgba(157, 163, 163, 0.3);
+  font-family: $font-body;
+  font-size: 21px;
+  line-height: 1.5;
   backface-visibility: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -30,12 +56,10 @@ $bronze-line: #a67836;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 28px 15px;
+  padding: 18px 34px 16px;
   border-bottom: 1px solid $rule;
-  font-family: $font-mono;
-  font-size: 12px;
+  @include board-label(14px);
   letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: $ink-2;
 }
 
@@ -50,26 +74,94 @@ $bronze-line: #a67836;
 }
 
 .body {
-  padding: 34px 40px 38px;
+  padding: 38px 46px 42px;
+}
+
+.accent {
+  color: $color-accent;
+}
+
+.dash {
+  color: #9da3a3;
+}
+
+.eyebrow {
+  @include board-label(14px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: $ink-2;
+  margin-bottom: 16px;
+
+  i {
+    display: inline-block;
+    width: 36px;
+    height: 1px;
+    background: $rule;
+  }
+}
+
+.title {
+  @include board-display(64px);
+  text-transform: uppercase;
+  margin-bottom: 26px;
+}
+
+.titleSm {
+  @include board-display(56px);
+  margin-bottom: 26px;
 }
 
 .lead {
-  font-size: 19px;
-  line-height: 1.55;
+  font-size: 25px;
+  line-height: 1.42;
   color: $ink;
   margin-bottom: 18px;
-  max-width: 38em;
+  max-width: 34em;
 }
 
-// Entrance board: the name in bold charcoal, then designation, intro, actions.
+.text {
+  font-size: 22px;
+  line-height: 1.45;
+  color: $ink-2;
+  margin-bottom: 14px;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 44px;
+  align-items: start;
+}
+
+// Buttons: shared ActionLink/CopyEmail/ArchitectureDialog, sized for the board.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 30px;
+
+  > a,
+  > button {
+    font-size: 15px;
+    min-height: 54px;
+    padding: 14px 20px;
+    gap: 18px;
+  }
+
+  > a[class*="text"] {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+// Entrance ----------------------------------------------------------------
 .heroName {
-  font-family: $font-display;
-  font-weight: 700;
-  font-size: 96px;
+  @include board-display(108px, 800);
   line-height: 0.9;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
-  color: $ink;
   margin: 4px 0 30px;
 }
 
@@ -78,172 +170,429 @@ $bronze-line: #a67836;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
-  font-family: $font-mono;
-  font-size: 15px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  @include board-label(17px);
   color: $ink;
-  margin-bottom: 24px;
-}
-
-.heroRoleAccent {
-  color: $color-accent;
-  font-weight: 500;
-}
-
-.heroRoleDash {
-  color: #9da3a3;
+  margin-bottom: 22px;
 }
 
 .heroLead {
-  font-size: 22px;
-  line-height: 1.5;
+  font-size: 29px;
+  line-height: 1.38;
   color: $ink;
-  max-width: 29em;
-  margin-bottom: 30px;
-}
-
-.heroActions {
-  gap: 14px;
+  max-width: 22em;
 }
 
 .hint {
-  @include micro;
+  @include board-label(13px);
   margin-top: 26px;
   color: $ink-3;
 }
 
-.title {
-  @include display(56px);
-  text-transform: uppercase;
+// About -------------------------------------------------------------------
+.aboutHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 30px;
+
+  .title {
+    margin-bottom: 22px;
+  }
+}
+
+.portrait {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  margin: 2px 0 0;
+
+  img {
+    width: 92px;
+    height: auto;
+    filter: grayscale(1) contrast(1.05) brightness(0.92);
+    border: 1px solid $tile-line;
+    border-radius: 6px;
+  }
+
+  figcaption {
+    @include board-label(12px);
+    color: $ink-3;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 28px;
+  margin-top: 22px;
+
+  > div {
+    display: flex;
+    flex-direction: column-reverse;
+    padding-top: 14px;
+    border-top: 1px solid $rule;
+  }
+
+  dd {
+    @include board-display(50px);
+    line-height: 1;
+    color: $color-accent;
+  }
+
+  dt {
+    @include board-label(13px);
+    color: $ink-2;
+    margin-top: 8px;
+  }
+}
+
+// Experience ----------------------------------------------------------------
+.company {
+  @include board-display(116px);
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  margin-bottom: 16px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  @include board-label(14px);
+  color: $ink-2;
   margin-bottom: 24px;
 }
 
-.titleSm {
-  @include display(44px);
-  margin-bottom: 22px;
-}
-
-// Display sizes shared with the page sections are viewport-based there;
-// on a board they are fixed.
-.board .company {
-  font-size: 104px;
-}
-
-.board .finaleTitle {
-  font-size: 84px;
-}
-
-.cols {
+.stages {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 30px 0 26px;
+  padding-top: 26px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: 30%;
+    height: 1px;
+    background: linear-gradient(90deg, $ink-3, $color-accent);
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    gap: 4px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: -26px;
+      left: 0;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid $ink-3;
+      background: #f9f8f4;
+    }
+
+    &:last-child::before {
+      border-color: $color-accent;
+      background: $color-accent;
+      box-shadow: 0 0 0 5px rgba(166, 120, 54, 0.16);
+    }
+  }
 }
 
-// Shared section primitives, refined for the boards (scoped to win over
-// the section styles regardless of stylesheet order).
-.board .chips li {
-  border-radius: 6px;
-  background: $tile-bg;
-  border-color: $tile-line;
-  padding: 5px 10px;
+.when {
+  @include board-label(13px);
+  color: $ink-3;
 }
 
-.board .shot {
-  border-radius: 10px;
-  overflow: hidden;
-  margin-bottom: 0;
+.what {
+  @include board-display(28px, 600);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 
-.board .quote {
-  margin-top: 28px;
+.how {
+  @include board-label(13px);
+  color: $color-accent-2;
 }
 
-.aside {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 22px;
-  padding-top: 6px;
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  li {
+    @include board-label(14px);
+    letter-spacing: 0.08em;
+    color: $ink-2;
+    padding: 7px 13px;
+    background: $tile-bg;
+    border: 1px solid $tile-line;
+    border-radius: 6px;
+  }
 }
 
-// Metric tiles (engineering impact boards).
+// Engineering impact ------------------------------------------------------------
 .metricRow {
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .metric {
   display: flex;
   flex-direction: column;
-  padding: 24px 26px 22px;
+  padding: 22px 26px 22px;
   background: $tile-bg;
   border: 1px solid $tile-line;
   border-radius: 12px;
 
-  dt {
+  // Value first, then label, then detail.
+  .metricLabel {
     order: 2;
   }
 
-  dd:last-child {
+  .metricDetail {
     order: 3;
-  }
-
-  .metricValue {
-    font-size: 88px;
   }
 }
 
-// Featured project boards ---------------------------------------------------
+.metricValue {
+  @include board-display(104px);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  margin-bottom: 14px;
+  white-space: nowrap;
+}
+
+.metricFrom {
+  font-size: 0.36em;
+  letter-spacing: -0.01em;
+  color: $ink-3;
+  margin-right: 0.18em;
+  vertical-align: 0.9em;
+}
+
+.metricSuffix {
+  font-size: 0.55em;
+  color: $color-accent;
+  margin-left: 0.04em;
+}
+
+.metricLabel {
+  @include board-label(15px);
+  color: $color-accent;
+  margin-bottom: 8px;
+}
+
+.metricDetail {
+  font-size: 19px;
+  line-height: 1.45;
+  color: $ink-2;
+}
+
+// Reliability --------------------------------------------------------------------
+// The Disclosure trigger is a shared component sized in rem: scale it up here.
+.disclosure {
+  margin-top: 8px;
+
+  > div > button {
+    font-size: 15px;
+    min-height: 56px;
+  }
+}
+
+.points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 36px;
+
+  li {
+    display: grid;
+    gap: 2px;
+    padding: 12px 0;
+    border-top: 1px solid $rule-soft;
+  }
+
+  strong {
+    @include board-display(24px, 600);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  span {
+    font-size: 20px;
+    line-height: 1.4;
+    color: $ink-2;
+  }
+}
+
+.shot {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid $tile-line;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.quote {
+  margin: 4px 0 0;
+
+  blockquote {
+    margin: 0;
+    font-family: $font-display;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: $ink;
+  }
+
+  figcaption {
+    @include board-label(13px);
+    margin-top: 12px;
+    color: $ink-3;
+
+    b {
+      color: $color-accent;
+      font-weight: 600;
+    }
+  }
+}
+
+// Earlier roles: three exhibits side by side --------------------------------------------
+.roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px 20px;
+    background: $tile-bg;
+    border: 1px solid $tile-line;
+    border-radius: 12px;
+  }
+}
+
+.roleTitle {
+  @include board-display(27px, 600);
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  margin-top: 4px;
+}
+
+.roleCo {
+  @include board-label(12.5px);
+  letter-spacing: 0.1em;
+  color: $color-accent;
+}
+
+.roleText {
+  font-size: 19px;
+  line-height: 1.42;
+  color: $ink-2;
+  margin-top: 6px;
+}
+
+.roleLink {
+  @include board-label(13px);
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 8px;
+  white-space: nowrap;
+  color: $ink;
+  border-bottom: 1px solid $rule;
+
+  &:hover {
+    color: $color-accent;
+    border-color: $color-accent;
+  }
+}
+
+// Featured projects --------------------------------------------------------------------
 .projectHead {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 28px;
   align-items: start;
-  margin-bottom: 30px;
+  margin-bottom: 22px;
+
+  .eyebrow {
+    margin-bottom: 10px;
+  }
 }
 
 .projectIndex {
   grid-row: span 3;
   font-family: $font-display;
-  font-size: 104px;
+  font-weight: 700;
+  font-size: 108px;
   line-height: 0.8;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.05em;
   color: transparent;
-  -webkit-text-stroke: 1.2px rgba(166, 120, 54, 0.6);
+  -webkit-text-stroke: 1.4px rgba(166, 120, 54, 0.6);
   margin-top: 4px;
 }
 
-.projectHead .projectEyebrow {
-  font-size: 12px;
-  margin-bottom: 12px;
+.projectTitle {
+  @include board-display(62px);
+  text-transform: uppercase;
+  margin-bottom: 10px;
 }
 
-.projectTitle {
-  @include display(60px);
-  text-transform: uppercase;
-  margin-bottom: 12px;
+// Long names drop a size so they stay on one line.
+.projectTitleLong {
+  font-size: 52px;
 }
 
 .projectSub {
-  @include label;
-  font-size: 13px;
+  @include board-label(15px);
   color: $color-accent;
 }
 
 .projectCols {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 32px;
   align-items: start;
+  margin-top: 8px;
+}
+
+.projectFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 4px;
+
+  .stack {
+    flex: 1 1 260px;
+  }
+
+  .actions {
+    margin-top: 18px;
+  }
 }
 
 .tiles {
   display: grid;
   grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
   gap: 12px;
-  margin-top: 24px;
 }
 
 // The value reads first; the label (dt) comes first in the markup.
@@ -251,28 +600,29 @@ $bronze-line: #a67836;
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  padding: 18px 20px 16px;
+  padding: 18px 18px 16px;
   background: $tile-bg;
   border: 1px solid $tile-line;
   border-radius: 10px;
 }
 
 .tileValue {
-  font-family: $font-display;
-  font-size: 46px;
-  font-weight: 500;
+  @include board-display(48px);
   letter-spacing: -0.04em;
   line-height: 1;
-  color: $ink;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  white-space: nowrap;
+
+  &[data-long] {
+    font-size: 31px;
+    letter-spacing: -0.03em;
+  }
 }
 
 .tileLabel {
-  font-family: $font-mono;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: 1.45;
+  @include board-label(12.5px);
+  letter-spacing: 0.08em;
+  line-height: 1.4;
   color: $ink-2;
 }
 
@@ -281,89 +631,123 @@ $bronze-line: #a67836;
   margin-top: 4px;
   color: $ink-3;
   text-transform: none;
-  letter-spacing: 0.04em;
-}
-
-.caveat {
-  font-family: $font-mono;
-  font-size: 12.5px;
-  line-height: 1.65;
   letter-spacing: 0.02em;
-  color: $ink-3;
-  margin-top: 16px;
-  max-width: 48em;
 }
 
 .highlights {
-  counter-reset: hl;
   border-top: 1px solid $rule;
 
   li {
-    counter-increment: hl;
     position: relative;
-    padding: 7px 0 7px 44px;
+    padding: 9px 0 9px 26px;
     border-bottom: 1px solid $rule-soft;
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 20px;
+    line-height: 1.38;
     color: $ink-2;
 
     &::before {
-      content: counter(hl, decimal-leading-zero);
+      content: "";
       position: absolute;
-      left: 0;
-      top: 10px;
-      font-family: $font-mono;
-      font-size: 12px;
-      letter-spacing: 0.1em;
-      color: $color-accent;
+      left: 2px;
+      top: 21px;
+      width: 9px;
+      height: 9px;
+      background: $color-accent;
     }
   }
 }
 
 .stack {
-  margin-top: 16px;
-  font-family: $font-mono;
-  font-size: 12px;
-  line-height: 1.8;
+  margin-top: 18px;
+  @include board-label(14px);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+  line-height: 1.7;
   color: $ink-2;
 
   b {
     font-weight: 600;
     color: $color-accent;
-    margin-right: 12px;
+    margin-right: 14px;
   }
 }
 
-.pipeline {
-  margin-top: 28px;
-  padding-top: 22px;
-  border-top: 1px solid $rule;
-  --pipe-micro: 12px;
-  --pipe-label: 19px;
-  --pipe-detail: 15px;
-  // index line (12px × 1.4) + row gap (8px) + half the node (4.5px)
-  --pipe-rail: 29.3px;
+// Footnote under the metric tiles.
+.caveat {
+  @include board-label(12.5px);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  margin-top: 10px;
+  color: $ink-3;
 }
 
-.board .actions {
-  margin-top: 28px;
-}
-
-// Supporting projects.
+// Supporting projects --------------------------------------------------------------------
 .plateRow {
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 30px;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 34px;
   align-items: start;
+}
+
+.plateMedia {
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid $tile-line;
+  background: $tile-bg;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// A project without a screenshot reads as text only.
+.plateRowText {
+  grid-template-columns: minmax(0, 1fr);
+
+  .text {
+    max-width: 34em;
+  }
 }
 
 .plateText {
   min-width: 0;
+
+  .eyebrow {
+    color: $color-accent;
+    margin-bottom: 10px;
+  }
+
+  .titleSm {
+    margin-bottom: 14px;
+  }
+
+  .stack {
+    margin-top: 8px;
+  }
+
+  .actions {
+    margin-top: 20px;
+  }
 }
 
-// Computing centre: one board of skill tiles, each with a line icon.
+.credit {
+  margin-top: 6px;
+  font-size: 16px;
+
+  a {
+    color: $ink-3;
+    border-bottom: 1px solid $rule;
+
+    &:hover {
+      color: $color-accent;
+    }
+  }
+}
+
+// Skills: one board of tiles, each with a line icon ----------------------------------------
 .skillGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -374,16 +758,13 @@ $bronze-line: #a67836;
   background: $tile-bg;
   border: 1px solid $tile-line;
   border-radius: 12px;
-  padding: 18px 24px 20px;
+  padding: 16px 22px 18px;
   transition: border-color 0.2s;
 
   h3 {
-    font-family: $font-display;
-    font-weight: 500;
-    font-size: 28px;
-    letter-spacing: -0.02em;
+    @include board-display(28px, 600);
+    letter-spacing: -0.015em;
     line-height: 1.12;
-    color: $ink;
     margin-bottom: 10px;
   }
 
@@ -400,7 +781,7 @@ $bronze-line: #a67836;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .skillIcon {
@@ -417,8 +798,7 @@ $bronze-line: #a67836;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: $font-mono;
-  font-size: 13px;
+  @include board-label(13px);
   letter-spacing: 0.16em;
   color: $color-accent-2;
 }
@@ -433,32 +813,93 @@ $bronze-line: #a67836;
 .skillItems {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 2px 14px;
   font-size: 19px;
   line-height: 1.45;
   color: $ink-2;
 }
 
-// Narrow screens: single column boards, larger type for phone reading.
+// Contact --------------------------------------------------------------------
+.contactCols {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+}
+
+.finaleTitle {
+  @include board-display(78px);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  margin-bottom: 22px;
+
+  :global(.split-line):nth-of-type(2) {
+    color: $color-accent;
+  }
+}
+
+// ProfileLinks is shared and sized in rem: scale it for the board.
+.links {
+  li > a {
+    min-height: 0;
+    padding: 12px 0;
+    grid-template-columns: 30px 124px minmax(0, 1fr) auto;
+  }
+
+  li > a > span:nth-child(1) {
+    font-size: 13px;
+  }
+
+  li > a > span:nth-child(2) {
+    font-size: 30px;
+  }
+
+  li > a > span:nth-child(3) {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  li > a > span:nth-child(4) {
+    font-size: 20px;
+  }
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid $rule;
+  @include board-label(12.5px);
+  color: $ink-3;
+}
+
+// Narrow screens: single column boards ----------------------------------------
 .narrow {
   .board {
-    font-size: 18px;
+    font-size: 20px;
+  }
+
+  .plate {
+    padding: 16px 24px 14px;
   }
 
   .body {
-    padding: 26px 24px 30px;
+    padding: 28px 26px 32px;
   }
 
   .cols,
   .projectCols,
-  .aside,
   .plateRow,
-  .skillGrid {
+  .roles,
+  .points,
+  .facts {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 
-  .projectCols {
-    gap: 26px;
+  .projectFoot .stack {
+    flex-basis: 100%;
   }
 
   .metricRow {
@@ -466,47 +907,107 @@ $bronze-line: #a67836;
     gap: 12px;
   }
 
-  .title {
-    font-size: 42px;
-  }
-
-  .heroName {
-    font-size: 62px;
-  }
-
-  .heroLead {
-    font-size: 19px;
-  }
-
-  .board .company {
-    font-size: 72px;
-  }
-
-  .board .finaleTitle {
-    font-size: 54px;
-  }
-
-  .metric .metricValue {
-    font-size: 72px;
-  }
-
-  .projectIndex {
-    font-size: 72px;
-  }
-
-  .projectTitle {
+  .title,
+  .titleSm {
     font-size: 44px;
   }
 
+  .lead {
+    font-size: 22px;
+  }
+
+  .heroName {
+    font-size: 66px;
+  }
+
+  .heroLead {
+    font-size: 23px;
+  }
+
+  .company {
+    font-size: 80px;
+  }
+
+  .finaleTitle {
+    font-size: 54px;
+  }
+
+  .metricValue {
+    font-size: 84px;
+  }
+
+  .projectIndex {
+    font-size: 76px;
+  }
+
+  .projectTitle {
+    font-size: 46px;
+  }
+
+  .projectTitleLong {
+    font-size: 38px;
+  }
+
+  .tiles {
+    gap: 8px;
+  }
+
   .tile {
-    padding: 14px 14px 12px;
+    padding: 14px 12px 12px;
   }
 
   .tileValue {
     font-size: 32px;
+
+    &[data-long] {
+      font-size: 26px;
+    }
   }
 
-  .highlights li {
+  .skillGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .skillCard {
+    padding: 14px 14px 16px;
+
+    h3 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+  }
+
+  .skillIcon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .skillItems {
     font-size: 17px;
+    gap: 0 10px;
+  }
+
+  .contactCols .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stages {
+    grid-template-columns: 1fr;
+  }
+
+  .links li > a {
+    grid-template-columns: 26px 104px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .links li > a > span:nth-child(2) {
+    font-size: 24px;
+  }
+
+  .links li > a > span:nth-child(3) {
+    grid-column: auto;
   }
 }

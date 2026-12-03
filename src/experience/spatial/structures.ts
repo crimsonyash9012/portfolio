@@ -25,7 +25,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 /** Visible frame around the HTML face (m). */
 export const FRAME_MARGIN = 0.2;
 /** Corner radius of the HTML boards (CSS px; matches Installation.module.scss). */
-const BOARD_RADIUS_PX = 12;
+export const BOARD_RADIUS_PX = 12;
 const DEPTH = 0.34;
 const BEVEL = 0.035;
 const PLINTH_TOP = 0.55;
@@ -54,7 +54,7 @@ export function disposeStructureMaterials(m: StructureMaterials) {
   Object.values(m).forEach((mat) => mat.dispose());
 }
 
-function roundedRect<T extends THREE.Path>(w: number, h: number, r: number, path: T, reverse = false): T {
+export function roundedRect<T extends THREE.Path>(w: number, h: number, r: number, path: T, reverse = false): T {
   const x = -w / 2;
   const y = -h / 2;
   r = Math.min(r, w / 2, h / 2);

@@ -45,9 +45,9 @@ $world-ink: #161b1d;
 $world-ink-2: #535c61;
 
 // Type families are injected by next/font as CSS variables.
-$font-display: var(--font-display), "Space Grotesk", system-ui, sans-serif;
-$font-body: var(--font-body), "Inter", system-ui, sans-serif;
-$font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+$font-display: var(--font-display), "Satoshi", system-ui, sans-serif;
+$font-body: var(--font-body), "Geist", system-ui, sans-serif;
+$font-mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
 
 // Type scale.
 $fs-hero: clamp(3.4rem, 10vw, 10rem);
@@ -60,8 +60,8 @@ $fs-small: 0.9375rem;
 $fs-label: 0.75rem;
 $fs-micro: 0.6875rem;
 
-$tracking-display: -0.045em;
-$tracking-title: -0.035em;
+$tracking-display: -0.035em;
+$tracking-title: -0.025em;
 $tracking-label: 0.14em;
 
 // Spacing (4px base).
