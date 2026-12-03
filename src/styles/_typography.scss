@@ -1,0 +1,59 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 500;
+  color: $color-text;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.label {
+  @include label;
+  color: $color-text-2;
+}
+
+.micro {
+  @include micro;
+  color: $color-text-3;
+}
+
+.accent {
+  color: $color-accent;
+}
+
+.teal {
+  color: $color-accent-2;
+}
+
+.sr-only {
+  @include sr-only;
+}
+
+// Split text (see components/typography/SplitText.tsx).
+.split-mask {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  vertical-align: top;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.split-unit {
+  display: inline-block;
+  will-change: transform;
+}
+
+.split-word {
+  display: inline-block;
+  white-space: nowrap;
+}

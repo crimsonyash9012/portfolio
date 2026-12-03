@@ -1,0 +1,38 @@
+@use "styles/tokens" as *;
+
+.main {
+  position: relative;
+  z-index: $z-content;
+  outline: none;
+}
+
+// Quick View: conventional layout over a quiet blueprint grid.
+:global(html[data-view="quick"]) .main {
+  background:
+    linear-gradient($color-line 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(90deg, $color-line 1px, transparent 1px) 0 0 / 80px 80px,
+    $color-bg;
+  background-attachment: fixed;
+}
+
+// Explore City: the conventional sections leave the accessibility tree; the
+// same content lives in the city as installations.
+:global(html[data-view="explore"]) .main {
+  display: none;
+}
+
+.notice {
+  @include micro;
+  position: fixed;
+  left: 50%;
+  bottom: $space-5;
+  transform: translateX(-50%);
+  z-index: $z-hud;
+  padding: $space-3 $space-4;
+  background: $color-bg-2;
+  border: 1px solid $color-line-strong;
+  color: $color-text;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  max-width: calc(100vw - 2rem);
+}

@@ -1,0 +1,512 @@
+@use "styles/tokens" as *;
+
+// Installations are boards standing in the city. Fixed CSS widths: the 3D
+// layer scales them, so sizes here are "physical" (≈ 1 CSS px per 1 cm) and
+// never depend on the viewport — a board keeps its proportions, and so its
+// camera framing, on every screen.
+$ink: #182126;
+$ink-2: #4b5459;
+$ink-3: #626a70;
+$rule: rgba(157, 163, 163, 0.45);
+$rule-soft: rgba(157, 163, 163, 0.26);
+$tile-bg: #f1f0eb;
+$tile-line: #d9dbd7;
+$bronze-line: #a67836;
+
+.board {
+  background: #f9f8f4;
+  color: $ink;
+  border: 1px solid #c4c9c8;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 7px #f9f8f4, inset 0 0 0 8px rgba(157, 163, 163, 0.3);
+  font-size: 17px;
+  line-height: 1.55;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Exhibition label: district code and name, then its place in the journey.
+.plate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 28px 15px;
+  border-bottom: 1px solid $rule;
+  font-family: $font-mono;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: $ink-2;
+}
+
+.code {
+  color: $color-accent;
+  font-weight: 600;
+}
+
+.count {
+  margin-left: auto;
+  color: $ink-3;
+}
+
+.body {
+  padding: 34px 40px 38px;
+}
+
+.lead {
+  font-size: 19px;
+  line-height: 1.55;
+  color: $ink;
+  margin-bottom: 18px;
+  max-width: 38em;
+}
+
+// Entrance board: the name in bold charcoal, then designation, intro, actions.
+.heroName {
+  font-family: $font-display;
+  font-weight: 700;
+  font-size: 96px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: $ink;
+  margin: 4px 0 30px;
+}
+
+.heroRole {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-family: $font-mono;
+  font-size: 15px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: $ink;
+  margin-bottom: 24px;
+}
+
+.heroRoleAccent {
+  color: $color-accent;
+  font-weight: 500;
+}
+
+.heroRoleDash {
+  color: #9da3a3;
+}
+
+.heroLead {
+  font-size: 22px;
+  line-height: 1.5;
+  color: $ink;
+  max-width: 29em;
+  margin-bottom: 30px;
+}
+
+.heroActions {
+  gap: 14px;
+}
+
+.hint {
+  @include micro;
+  margin-top: 26px;
+  color: $ink-3;
+}
+
+.title {
+  @include display(56px);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.titleSm {
+  @include display(44px);
+  margin-bottom: 22px;
+}
+
+// Display sizes shared with the page sections are viewport-based there;
+// on a board they are fixed.
+.board .company {
+  font-size: 104px;
+}
+
+.board .finaleTitle {
+  font-size: 84px;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+// Shared section primitives, refined for the boards (scoped to win over
+// the section styles regardless of stylesheet order).
+.board .chips li {
+  border-radius: 6px;
+  background: $tile-bg;
+  border-color: $tile-line;
+  padding: 5px 10px;
+}
+
+.board .shot {
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 0;
+}
+
+.board .quote {
+  margin-top: 28px;
+}
+
+.aside {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 22px;
+  padding-top: 6px;
+}
+
+// Metric tiles (engineering impact boards).
+.metricRow {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 16px;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 26px 22px;
+  background: $tile-bg;
+  border: 1px solid $tile-line;
+  border-radius: 12px;
+
+  dt {
+    order: 2;
+  }
+
+  dd:last-child {
+    order: 3;
+  }
+
+  .metricValue {
+    font-size: 88px;
+  }
+}
+
+// Featured project boards ---------------------------------------------------
+.projectHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: start;
+  margin-bottom: 30px;
+}
+
+.projectIndex {
+  grid-row: span 3;
+  font-family: $font-display;
+  font-size: 104px;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgba(166, 120, 54, 0.6);
+  margin-top: 4px;
+}
+
+.projectHead .projectEyebrow {
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.projectTitle {
+  @include display(60px);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.projectSub {
+  @include label;
+  font-size: 13px;
+  color: $color-accent;
+}
+
+.projectCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+// The value reads first; the label (dt) comes first in the markup.
+.tile {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 18px 20px 16px;
+  background: $tile-bg;
+  border: 1px solid $tile-line;
+  border-radius: 10px;
+}
+
+.tileValue {
+  font-family: $font-display;
+  font-size: 46px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: $ink;
+  margin-bottom: 12px;
+}
+
+.tileLabel {
+  font-family: $font-mono;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.45;
+  color: $ink-2;
+}
+
+.tileNote {
+  display: block;
+  margin-top: 4px;
+  color: $ink-3;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.caveat {
+  font-family: $font-mono;
+  font-size: 12.5px;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  color: $ink-3;
+  margin-top: 16px;
+  max-width: 48em;
+}
+
+.highlights {
+  counter-reset: hl;
+  border-top: 1px solid $rule;
+
+  li {
+    counter-increment: hl;
+    position: relative;
+    padding: 7px 0 7px 44px;
+    border-bottom: 1px solid $rule-soft;
+    font-size: 16px;
+    line-height: 1.5;
+    color: $ink-2;
+
+    &::before {
+      content: counter(hl, decimal-leading-zero);
+      position: absolute;
+      left: 0;
+      top: 10px;
+      font-family: $font-mono;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: $color-accent;
+    }
+  }
+}
+
+.stack {
+  margin-top: 16px;
+  font-family: $font-mono;
+  font-size: 12px;
+  line-height: 1.8;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $ink-2;
+
+  b {
+    font-weight: 600;
+    color: $color-accent;
+    margin-right: 12px;
+  }
+}
+
+.pipeline {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid $rule;
+  --pipe-micro: 12px;
+  --pipe-label: 19px;
+  --pipe-detail: 15px;
+  // index line (12px × 1.4) + row gap (8px) + half the node (4.5px)
+  --pipe-rail: 29.3px;
+}
+
+.board .actions {
+  margin-top: 28px;
+}
+
+// Supporting projects.
+.plateRow {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+
+.plateText {
+  min-width: 0;
+}
+
+// Computing centre: one board of skill tiles, each with a line icon.
+.skillGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.skillCard {
+  background: $tile-bg;
+  border: 1px solid $tile-line;
+  border-radius: 12px;
+  padding: 18px 24px 20px;
+  transition: border-color 0.2s;
+
+  h3 {
+    font-family: $font-display;
+    font-weight: 500;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    color: $ink;
+    margin-bottom: 10px;
+  }
+
+  &:hover {
+    border-color: $bronze-line;
+
+    .port {
+      background: $color-accent;
+    }
+  }
+}
+
+.skillHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.skillIcon {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: $ink;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skillCode {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: $font-mono;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: $color-accent-2;
+}
+
+.port {
+  width: 8px;
+  height: 8px;
+  background: $color-accent-2;
+  transition: background 0.2s;
+}
+
+.skillItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 19px;
+  line-height: 1.45;
+  color: $ink-2;
+}
+
+// Narrow screens: single column boards, larger type for phone reading.
+.narrow {
+  .board {
+    font-size: 18px;
+  }
+
+  .body {
+    padding: 26px 24px 30px;
+  }
+
+  .cols,
+  .projectCols,
+  .aside,
+  .plateRow,
+  .skillGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .projectCols {
+    gap: 26px;
+  }
+
+  .metricRow {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 42px;
+  }
+
+  .heroName {
+    font-size: 62px;
+  }
+
+  .heroLead {
+    font-size: 19px;
+  }
+
+  .board .company {
+    font-size: 72px;
+  }
+
+  .board .finaleTitle {
+    font-size: 54px;
+  }
+
+  .metric .metricValue {
+    font-size: 72px;
+  }
+
+  .projectIndex {
+    font-size: 72px;
+  }
+
+  .projectTitle {
+    font-size: 44px;
+  }
+
+  .tile {
+    padding: 14px 14px 12px;
+  }
+
+  .tileValue {
+    font-size: 32px;
+  }
+
+  .highlights li {
+    font-size: 17px;
+  }
+}

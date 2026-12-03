@@ -1,0 +1,48 @@
+@use "styles/tokens" as *;
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: $z-canvas;
+  height: 100lvh;
+  background: $world-sky;
+  overflow: clip;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s $ease-out;
+
+  .stage[data-ready="true"] & {
+    opacity: 1;
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  // HTML installations sit above the canvas but let wheel/touch pass through.
+  pointer-events: none;
+}
+
+.installation {
+  // Positioned by CSS3DRenderer (absolute, matrix3d). Keep text crisp.
+  outline: none;
+
+  &:focus-visible > * {
+    outline: 2px solid $color-accent;
+    outline-offset: 6px;
+  }
+}
+
+.track {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}

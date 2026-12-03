@@ -1,0 +1,66 @@
+@use "styles/tokens" as *;
+
+.loader {
+  position: fixed;
+  right: $gutter;
+  top: calc(#{$masthead-h} + #{$space-4});
+  z-index: $z-loader;
+  width: 15rem;
+  font-family: $font-mono;
+  font-size: $fs-micro;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $color-text-3;
+  pointer-events: none;
+
+  @include down(md) {
+    left: $gutter;
+    right: auto;
+    top: calc(#{$masthead-h} + #{$space-2});
+  }
+}
+
+.log li {
+  display: flex;
+  gap: $space-2;
+  line-height: 1.9;
+
+  &[data-state="done"] {
+    color: $color-text-2;
+  }
+
+  &[data-state="active"] {
+    color: $color-accent;
+  }
+}
+
+.mark {
+  width: 1em;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  margin-top: $space-2;
+}
+
+.count {
+  color: $color-text-2;
+  white-space: nowrap;
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: $color-line-strong;
+
+  span {
+    position: absolute;
+    inset: 0;
+    background: $color-accent;
+    transform-origin: 0 50%;
+    transition: transform 0.3s $ease-out;
+  }
+}

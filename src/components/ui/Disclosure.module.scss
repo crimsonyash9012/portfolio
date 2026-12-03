@@ -1,0 +1,36 @@
+@use "styles/tokens" as *;
+
+.disclosure {
+  border-top: 1px solid $color-line-strong;
+  border-bottom: 1px solid $color-line-strong;
+}
+
+.trigger {
+  @include label;
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  color: $color-text;
+  text-align: left;
+
+  &:hover {
+    color: $color-accent;
+  }
+}
+
+.icon {
+  font-family: $font-display;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: $color-accent;
+}
+
+.panel {
+  overflow: hidden;
+}
+
+.body {
+  padding-bottom: $space-5;
+}

@@ -1,0 +1,220 @@
+@use "styles/tokens" as *;
+
+.masthead {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: $z-masthead;
+  height: $masthead-h;
+  display: flex;
+  align-items: center;
+  gap: $space-6;
+  padding: 0 $gutter;
+  background: linear-gradient(to bottom, rgba(16, 22, 25, 0.82), rgba(16, 22, 25, 0));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-3;
+  margin-right: auto;
+  animation: track-in 1.2s $ease-out 0.1s both;
+}
+
+.mono {
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid $color-accent;
+  border-radius: 4px;
+  color: $color-accent;
+  line-height: 1;
+}
+
+.brandName {
+  @include label;
+  color: $color-text-2;
+
+  @include down(lg) {
+    display: none;
+  }
+}
+
+.nav ul {
+  display: flex;
+  gap: $space-6;
+}
+
+.nav {
+  @include down(md) {
+    display: none;
+  }
+}
+
+.link {
+  @include label;
+  position: relative;
+  display: inline-block;
+  padding: $space-2 0;
+  color: $color-text-2;
+  transition: color $dur-hover $ease-out;
+
+  &:hover,
+  &[aria-current="location"] {
+    color: $color-text;
+  }
+}
+
+.link[aria-current="location"] {
+  font-weight: 600;
+}
+
+// Resume: the one filled control in the masthead.
+.resume {
+  padding: 0.5rem 0.85rem;
+  margin: -0.5rem 0;
+  border: 1px solid #c9a265;
+  border-radius: 4px;
+  background: #e8cc98;
+  color: #182126;
+  transition:
+    background $dur-hover $ease-out,
+    border-color $dur-hover $ease-out;
+
+  &:hover,
+  &:focus-visible {
+    color: #182126;
+    background: #dfbd80;
+    border-color: #a67836;
+  }
+}
+
+.activeBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 1px;
+  background: #a67836;
+}
+
+.prefs {
+  display: flex;
+  gap: $space-3;
+
+  @include down(md) {
+    display: none;
+  }
+}
+
+.toggle {
+  @include micro;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid $color-line-strong;
+  border-radius: 4px;
+  color: $color-text-2;
+  transition:
+    color $dur-hover $ease-out,
+    border-color $dur-hover $ease-out;
+
+  &:hover {
+    color: $color-text;
+    border-color: $color-text-2;
+  }
+}
+
+.toggleDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $color-text-3;
+
+  &[data-on="true"] {
+    background: $color-accent-2;
+  }
+}
+
+.menuButton {
+  @include label;
+  display: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 $space-3;
+  border: 1px solid $color-line-strong;
+  position: relative;
+  z-index: 2;
+
+  @include down(md) {
+    display: inline-block;
+  }
+}
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: $color-bg;
+  padding: calc(#{$masthead-h} + #{$space-6}) $gutter $space-6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+
+  ol {
+    display: grid;
+    gap: $space-2;
+  }
+
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: $space-4;
+    font-family: $font-display;
+    font-size: clamp(2rem, 9vw, 3rem);
+    letter-spacing: $tracking-title;
+    line-height: 1.15;
+    padding: $space-2 0;
+    border-bottom: 1px solid $color-line;
+  }
+}
+
+.sheetNum {
+  @include micro;
+  color: $color-accent;
+}
+
+.sheetFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  padding-top: $space-6;
+
+  a {
+    font-family: $font-mono;
+    font-size: $fs-micro;
+    border-bottom: 1px solid $color-line-strong;
+    padding: 0.45rem 0.7rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+// Explore City: dark ink over the white architectural model.
+:global(html[data-view="explore"]) {
+  .masthead {
+    background: linear-gradient(to bottom, rgba(231, 233, 232, 0.92), rgba(231, 233, 232, 0));
+  }
+
+  .toggle {
+    background: rgba(248, 248, 245, 0.78);
+    border-color: rgba(98, 106, 112, 0.4);
+  }
+
+  .sheet {
+    background: #f4f4f0;
+  }
+}

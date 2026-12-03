@@ -1,0 +1,102 @@
+// ---------------------------------------------------------------------------
+// Design tokens. Every colour, size and easing in the app comes from here.
+// Components use these via `@use "@/styles/tokens" as *;` (SCSS) and the
+// matching CSS custom properties exposed in globals.scss.
+// ---------------------------------------------------------------------------
+
+// Palette. Raw values (dark "Quick View" defaults) are exposed as CSS custom
+// properties in globals.scss; components consume the var() tokens below, so
+// the light architectural theme of Explore mode is a single variable swap.
+$raw-bg: #101619;
+$raw-bg-2: #182126;
+$raw-surface: #344047;
+$raw-surface-hi: #77868b;
+$raw-text: #f2f1ea;
+$raw-text-2: #a3afb2;
+$raw-text-3: #7b888c;
+$raw-accent: #d9b77a;
+$raw-accent-2: #91b7b0;
+$raw-line: rgba(185, 205, 210, 0.15);
+$raw-line-strong: rgba(185, 205, 210, 0.32);
+
+$color-bg: var(--c-bg, #{$raw-bg});
+$color-bg-2: var(--c-bg-2, #{$raw-bg-2});
+$color-surface: var(--c-surface, #{$raw-surface});
+$color-surface-hi: var(--c-surface-hi, #{$raw-surface-hi});
+$color-text: var(--c-text, #{$raw-text});
+$color-text-2: var(--c-text-2, #{$raw-text-2});
+$color-text-3: var(--c-text-3, #{$raw-text-3});
+$color-accent: var(--c-accent, #{$raw-accent});
+$color-accent-2: var(--c-accent-2, #{$raw-accent-2});
+$color-on-accent: var(--c-on-accent, #{$raw-bg});
+$color-line: var(--c-line, #{$raw-line});
+$color-line-strong: var(--c-line-strong, #{$raw-line-strong});
+$color-scrim: rgba(16, 22, 25, 0.78);
+
+// Explore-mode world palette (white architectural model).
+$world-surface: #f4f4f0;
+$world-surface-2: #e5e6e3;
+$world-recess: #cdd0d0;
+$world-outline: #929a9d;
+$world-road: #b5b9ba;
+$world-pavement: #dadddc;
+$world-sky: #e7e9e8;
+$world-ink: #161b1d;
+$world-ink-2: #535c61;
+
+// Type families are injected by next/font as CSS variables.
+$font-display: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+$font-body: var(--font-body), "Inter", system-ui, sans-serif;
+$font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+
+// Type scale.
+$fs-hero: clamp(3.4rem, 10vw, 10rem);
+$fs-title: clamp(2.4rem, 6vw, 6rem);
+$fs-title-sm: clamp(2rem, 4.2vw, 4.2rem);
+$fs-metric: clamp(3rem, 7vw, 7rem);
+$fs-lead: clamp(1.125rem, 1.4vw, 1.35rem);
+$fs-body: clamp(1rem, 1.05vw, 1.125rem);
+$fs-small: 0.9375rem;
+$fs-label: 0.75rem;
+$fs-micro: 0.6875rem;
+
+$tracking-display: -0.045em;
+$tracking-title: -0.035em;
+$tracking-label: 0.14em;
+
+// Spacing (4px base).
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+$space-7: 3rem;
+$space-8: 4rem;
+$space-9: 6rem;
+$space-10: 8rem;
+
+$gutter: clamp(1.25rem, 4vw, 4rem);
+$max-width: 1440px;
+$masthead-h: 4.5rem;
+
+// Motion.
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+$dur-hover: 0.22s;
+$dur-body: 0.6s;
+$dur-heading: 1s;
+
+// Layers.
+$z-canvas: 0;
+$z-scrim: 1;
+$z-content: 2;
+$z-hud: 20;
+$z-masthead: 30;
+$z-dialog: 50;
+$z-loader: 60;
+
+// Breakpoints.
+$bp-sm: 640px;
+$bp-md: 900px;
+$bp-lg: 1200px;

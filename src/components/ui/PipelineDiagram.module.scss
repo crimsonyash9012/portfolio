@@ -1,0 +1,131 @@
+@use "styles/tokens" as *;
+
+// Sizes can be overridden by a container (the 3D boards use fixed px sizes):
+// --pipe-micro, --pipe-label, --pipe-detail, --pipe-rail.
+.figure {
+  margin: 0;
+  --c: #{$color-accent};
+
+  &[data-accent="teal"] {
+    --c: #{$color-accent-2};
+  }
+}
+
+.caption {
+  @include micro;
+  font-size: var(--pipe-micro, #{$fs-micro});
+  color: $color-text-3;
+  margin-bottom: $space-4;
+}
+
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: $space-4;
+
+  // Rail and travelling signal.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: var(--pipe-rail, 2.05rem);
+    left: 0;
+    height: 1px;
+  }
+
+  &::before {
+    right: 0;
+    background: $color-line-strong;
+  }
+
+  &::after {
+    width: 18%;
+    background: linear-gradient(90deg, transparent, var(--c), transparent);
+    animation: signal 3.6s linear infinite;
+  }
+}
+
+// Vertical flow: rail on the left, nodes on the rail.
+@mixin column-steps {
+  grid-template-columns: 1fr;
+  gap: $space-3;
+  padding-left: $space-5;
+
+  &::before {
+    top: 0;
+    bottom: 0;
+    left: 0.3rem;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  &::after {
+    display: none;
+  }
+
+  .node {
+    position: absolute;
+    left: calc(-1 * #{$space-5} + 0.3rem - 4px);
+    top: 0.25rem;
+  }
+}
+
+.figure[data-layout="column"] .steps {
+  @include column-steps;
+}
+
+@include down(md) {
+  .figure[data-layout="auto"] .steps {
+    @include column-steps;
+  }
+}
+
+@keyframes signal {
+  from {
+    transform: translateX(-100%);
+    left: 0;
+  }
+  to {
+    transform: translateX(0);
+    left: 100%;
+  }
+}
+
+.step {
+  position: relative;
+  display: grid;
+  gap: $space-2;
+  align-content: start;
+}
+
+.index {
+  @include micro;
+  font-size: var(--pipe-micro, #{$fs-micro});
+  color: var(--c);
+}
+
+.node {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--c);
+  background: $color-bg;
+  transform: rotate(45deg);
+  position: relative;
+  z-index: 1;
+}
+
+.label {
+  font-family: $font-display;
+  font-size: var(--pipe-label, 1.05rem);
+  letter-spacing: -0.01em;
+  color: $color-text;
+  line-height: 1.2;
+}
+
+.detail {
+  font-size: var(--pipe-detail, 0.85rem);
+  line-height: 1.45;
+  color: $color-text-2;
+}

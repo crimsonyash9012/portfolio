@@ -1,0 +1,190 @@
+@use "styles/tokens" as *;
+
+.page {
+  min-height: 100vh;
+  background:
+    linear-gradient($color-line 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(90deg, $color-line 1px, transparent 1px) 0 0 / 80px 80px,
+    $color-bg;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: $masthead-h;
+  padding: 0 $gutter;
+  background: rgba(16, 22, 25, 0.9);
+  border-bottom: 1px solid $color-line;
+}
+
+.mono {
+  font-family: $font-display;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid $color-accent;
+  color: $color-accent;
+  line-height: 1;
+}
+
+.main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: $space-9 $gutter $space-10;
+}
+
+.title {
+  @include display(clamp(3rem, 9vw, 8rem));
+  text-transform: uppercase;
+  margin: $space-4 0 $space-3;
+}
+
+.subtitle {
+  @include label;
+  font-size: 0.9rem;
+  color: $color-accent;
+  margin-bottom: $space-6;
+}
+
+.summary {
+  font-size: $fs-lead;
+  max-width: 44rem;
+  line-height: 1.55;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: $space-7 0 $space-6;
+  border-top: 1px solid $color-line-strong;
+  border-bottom: 1px solid $color-line-strong;
+
+  > div {
+    padding: $space-4 $space-4 $space-4 0;
+  }
+
+  dd {
+    font-family: $font-display;
+    font-size: clamp(2rem, 5vw, 4rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: $space-2;
+  }
+
+  dt {
+    @include micro;
+    color: $color-text-2;
+  }
+
+  @include down(sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: $space-3;
+  flex-wrap: wrap;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: $space-6;
+  padding: $space-7 0;
+  border-top: 1px solid $color-line;
+  margin-top: $space-7;
+
+  > figure,
+  > ul,
+  > p {
+    grid-column: 2;
+  }
+
+  @include down(md) {
+    grid-template-columns: 1fr;
+
+    > figure,
+    > ul,
+    > p {
+      grid-column: 1;
+    }
+  }
+}
+
+.h2 {
+  @include label;
+  color: $color-accent;
+}
+
+.prose {
+  display: grid;
+  gap: $space-4;
+  color: $color-text-2;
+  font-size: 1.05rem;
+  max-width: 44rem;
+}
+
+.list {
+  display: grid;
+  gap: $space-3;
+
+  li {
+    position: relative;
+    padding-left: 1.4rem;
+    color: $color-text-2;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.7em;
+      width: 7px;
+      height: 7px;
+      border: 1px solid $color-accent-2;
+      transform: rotate(45deg);
+    }
+  }
+}
+
+.caveat {
+  @include micro;
+  text-transform: none;
+  letter-spacing: 0.03em;
+  color: $color-text-3;
+  margin-top: $space-4;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+
+  li {
+    @include micro;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid $color-line-strong;
+    color: $color-text-2;
+  }
+}
+
+.next {
+  display: grid;
+  gap: $space-2;
+  margin-top: $space-9;
+  padding-top: $space-5;
+  border-top: 1px solid $color-line-strong;
+
+  &:hover .nextTitle {
+    color: $color-accent;
+  }
+}
+
+.nextTitle {
+  @include display($fs-title-sm);
+  transition: color $dur-hover;
+}

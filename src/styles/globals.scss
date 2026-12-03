@@ -1,0 +1,168 @@
+@use "variables" as *;
+@use "mixins" as *;
+@use "typography";
+@use "animations";
+
+:root {
+  --c-bg: #{$raw-bg};
+  --c-bg-2: #{$raw-bg-2};
+  --c-surface: #{$raw-surface};
+  --c-surface-hi: #{$raw-surface-hi};
+  --c-text: #{$raw-text};
+  --c-text-2: #{$raw-text-2};
+  --c-text-3: #{$raw-text-3};
+  --c-accent: #{$raw-accent};
+  --c-accent-2: #{$raw-accent-2};
+  --c-on-accent: #{$raw-bg};
+  --c-line: #{$raw-line};
+  --c-line-strong: #{$raw-line-strong};
+  --gutter: #{$gutter};
+  --masthead-h: #{$masthead-h};
+  color-scheme: dark;
+}
+
+// Explore City: the white architectural model. Every token-driven component
+// (masthead, HUD, loader, installations) switches to dark ink on ivory.
+html[data-view="explore"] {
+  --c-bg: #f7f7f3;
+  --c-bg-2: #ecedea;
+  --c-surface: #dfe1df;
+  --c-surface-hi: #929a9d;
+  --c-text: #{$world-ink};
+  --c-text-2: #{$world-ink-2};
+  --c-text-3: #6a7378;
+  --c-accent: #8f6224;
+  --c-accent-2: #3d6b64;
+  --c-on-accent: #fbfbf8;
+  --c-line: rgba(22, 27, 29, 0.12);
+  --c-line-strong: rgba(22, 27, 29, 0.26);
+  --c-action-bg: rgba(248, 248, 245, 0.9);
+  color-scheme: light;
+  background: #{$world-sky};
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: $raw-bg;
+  color: $color-text;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: $masthead-h;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: $font-body;
+  font-size: $fs-body;
+  line-height: 1.6;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+dl,
+dd {
+  margin: 0;
+}
+
+:focus-visible {
+  @include focus-ring;
+}
+
+::selection {
+  background: $color-accent;
+  color: $color-on-accent;
+}
+
+.skip-link {
+  @include label;
+  position: fixed;
+  top: $space-3;
+  left: $space-3;
+  z-index: 100;
+  padding: $space-3 $space-4;
+  background: $color-accent;
+  color: $color-bg;
+  transform: translateY(-200%);
+  transition: transform $dur-hover $ease-out;
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+// Reveal targets: hidden only when motion is on and JS has not yet taken
+// over. The failsafe animation reveals them if GSAP never initialises.
+html[data-motion="on"]:not(.motion-ready) [data-reveal] {
+  opacity: 0;
+  animation: reveal-failsafe 0.6s $ease-out 2.5s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.001ms !important;
+}
+
+// Hero name: masked character rise, staggered per character (CSS, LCP-safe).
+html[data-motion="on"] .intro-unit {
+  animation: rise-in 1.05s $ease-out calc(var(--d, 0s) + var(--i, 0) * 0.034s) both;
+}

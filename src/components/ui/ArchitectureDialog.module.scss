@@ -1,0 +1,73 @@
+@use "styles/tokens" as *;
+
+.dialog {
+  width: min(1100px, calc(100vw - 2 * #{$gutter}));
+  max-height: calc(100vh - 3rem);
+  padding: 0;
+  border: 1px solid $color-line-strong;
+  background: $color-bg-2;
+  color: $color-text;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background: rgba(8, 12, 14, 0.72);
+    backdrop-filter: blur(3px);
+  }
+}
+
+.sheet {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  display: grid;
+  gap: $space-6;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.close {
+  @include label;
+  min-height: 44px;
+  padding: 0 $space-3;
+  border: 1px solid $color-line-strong;
+
+  &:hover {
+    border-color: $color-accent;
+    color: $color-accent;
+  }
+}
+
+.title {
+  @include display($fs-title-sm);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-6;
+
+  @include down(md) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.h3 {
+  @include label;
+  color: $color-accent;
+  margin-bottom: $space-3;
+}
+
+.p {
+  color: $color-text-2;
+  font-size: $fs-small;
+  margin-bottom: $space-3;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+}

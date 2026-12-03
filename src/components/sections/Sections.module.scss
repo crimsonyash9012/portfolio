@@ -1,0 +1,932 @@
+@use "styles/tokens" as *;
+
+// ---------------------------------------------------------------------------
+// Shared editorial primitives
+// ---------------------------------------------------------------------------
+.chapter {
+  position: relative;
+  scroll-margin-top: 0;
+}
+
+.eyebrow {
+  @include label;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+  color: $color-text-2;
+  margin-bottom: $space-5;
+
+  b {
+    font-weight: 500;
+    color: $color-accent;
+  }
+
+  i {
+    font-style: normal;
+    display: inline-block;
+    width: 2.5rem;
+    height: 1px;
+    background: $color-line-strong;
+  }
+}
+
+.title {
+  @include display($fs-title);
+  margin-bottom: $space-6;
+  text-transform: uppercase;
+}
+
+.titleSm {
+  @include display($fs-title-sm);
+  margin-bottom: $space-5;
+}
+
+.lead {
+  font-size: $fs-lead;
+  line-height: 1.55;
+  color: $color-text;
+  max-width: 38rem;
+  margin-bottom: $space-5;
+}
+
+.body {
+  color: $color-text-2;
+  max-width: 38rem;
+  margin-bottom: $space-4;
+}
+
+.block {
+  max-width: 40rem;
+}
+
+.blockWide {
+  max-width: 64rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  margin-top: $space-6;
+}
+
+.note {
+  @include micro;
+  color: $color-text-3;
+  max-width: 40rem;
+  margin-top: $space-4;
+  line-height: 1.7;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-size: 0.75rem;
+}
+
+// ---------------------------------------------------------------------------
+// 01 Arrival
+// ---------------------------------------------------------------------------
+.hero {
+  position: relative;
+  max-width: 76rem;
+}
+
+.heroTitle {
+  font-family: $font-display;
+  font-size: $fs-hero;
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: $tracking-display;
+  text-transform: uppercase;
+  margin: 0 0 $space-6;
+
+  :global(.split-line):nth-of-type(2) {
+    padding-left: 0.9em;
+    color: $color-text;
+  }
+
+  :global(.split-line):nth-of-type(1) {
+    color: $color-text;
+  }
+}
+
+.roleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $space-2 $space-6;
+  margin-bottom: $space-5;
+}
+
+.role {
+  @include label;
+  font-size: 0.85rem;
+  color: $color-accent;
+  animation: track-in 1.2s $ease-out 0.75s both;
+}
+
+.focus {
+  @include label;
+  font-size: 0.85rem;
+  color: $color-text;
+  animation: track-in 1.2s $ease-out 0.9s both;
+}
+
+.heroLead {
+  font-size: $fs-lead;
+  line-height: 1.55;
+  max-width: 34rem;
+  color: $color-text-2;
+  animation: fade-up 0.8s $ease-out 1.05s both;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  margin-top: $space-6;
+  animation: fade-up 0.8s $ease-out 1.2s both;
+}
+
+.heroMeta {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: grid;
+  gap: $space-1;
+  text-align: right;
+  @include micro;
+  color: $color-text-3;
+  animation: fade-in 1s $ease-out 1.3s both;
+
+  @include down(lg) {
+    display: none;
+  }
+}
+
+.scrollCue {
+  @include micro;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  color: $color-text-2;
+  animation: fade-in 1s $ease-out 1.6s both;
+
+  span {
+    position: relative;
+    width: 1px;
+    height: 48px;
+    background: $color-line-strong;
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: $color-accent;
+      animation: scroll-cue 2.4s $ease-in-out infinite;
+    }
+  }
+
+  @include down(md) {
+    position: static;
+    margin-top: $space-6;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 02 Origin
+// ---------------------------------------------------------------------------
+.originGrid {
+  max-width: 41rem;
+
+  .title {
+    font-size: clamp(2.3rem, 4.6vw, 4.8rem);
+    margin-bottom: $space-5;
+  }
+
+  .lead {
+    font-size: clamp(1.05rem, 1.25vw, 1.2rem);
+    margin-bottom: $space-3;
+  }
+}
+
+.originFacts {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: $space-5;
+  align-items: start;
+  margin-top: $space-5;
+
+  @include down(sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.portrait {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+
+  img {
+    width: 96px;
+    height: auto;
+    filter: grayscale(1) contrast(1.05) brightness(0.92);
+    border: 1px solid $color-line-strong;
+  }
+
+  figcaption {
+    @include micro;
+    color: $color-text-3;
+  }
+}
+
+.annotations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 $space-5;
+
+  > div {
+    padding: $space-2 0;
+    border-top: 1px solid $color-line-strong;
+  }
+
+  dt {
+    @include micro;
+    color: $color-text-3;
+    margin-bottom: $space-1;
+  }
+
+  dd {
+    font-family: $font-display;
+    font-size: 1rem;
+    color: $color-text;
+    line-height: 1.3;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .accentValue {
+    color: $color-accent;
+  }
+
+  @include down(sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 03 Headquarters
+// ---------------------------------------------------------------------------
+.company {
+  @include display(clamp(3rem, 8vw, 7.5rem));
+  text-transform: none;
+  margin-bottom: $space-3;
+}
+
+.companyMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-5;
+  @include label;
+  color: $color-text-2;
+  margin-bottom: $space-5;
+
+  span:first-child {
+    color: $color-accent;
+  }
+}
+
+.transit {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-5;
+  margin: $space-6 0 $space-5;
+  padding-top: $space-5;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.3rem;
+    left: 0.3rem;
+    right: 30%;
+    height: 1px;
+    background: linear-gradient(90deg, $color-text-3, $color-accent);
+  }
+
+  li {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(-1 * #{$space-5} + 0.3rem - 5px);
+      left: 0;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid $color-text-3;
+      background: $color-bg;
+    }
+
+    &:last-child::before {
+      border-color: $color-accent;
+      background: $color-accent;
+      box-shadow: 0 0 0 5px rgba(217, 183, 122, 0.18);
+    }
+  }
+
+  .when {
+    @include micro;
+    color: $color-text-3;
+    display: block;
+    margin-bottom: $space-1;
+  }
+
+  .what {
+    font-family: $font-display;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    display: block;
+  }
+
+  .how {
+    @include micro;
+    color: $color-accent-2;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+
+  li {
+    @include micro;
+    color: $color-text-2;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid $color-line;
+  }
+}
+
+.metricsHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: $space-5;
+  margin-bottom: $space-6;
+  flex-wrap: wrap;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid $color-line-strong;
+
+  @include down(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include down(sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric {
+  padding: $space-5 $space-5 $space-6 0;
+  border-bottom: 1px solid $color-line;
+
+  @include up(lg) {
+    &:not(:nth-child(4n)) {
+      border-right: 1px solid $color-line;
+    }
+
+    &:not(:nth-child(4n + 1)) {
+      padding-left: $space-5;
+    }
+  }
+
+  display: flex;
+  flex-direction: column;
+
+  &::before {
+    content: attr(data-code);
+    @include micro;
+    color: $color-text-3;
+    margin-bottom: $space-3;
+  }
+
+  .metricLabel {
+    order: 2;
+  }
+
+  .metricDetail {
+    order: 3;
+  }
+}
+
+.metricValue {
+  font-family: $font-display;
+  font-size: $fs-metric;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: $color-text;
+  display: flex;
+  align-items: baseline;
+  gap: 0.15em;
+  margin-bottom: $space-3;
+}
+
+.metricFrom {
+  font-size: 0.32em;
+  letter-spacing: 0;
+  color: $color-text-3;
+  font-family: $font-mono;
+}
+
+.metricSuffix {
+  color: $color-accent;
+  font-size: 0.6em;
+}
+
+.metricLabel {
+  @include label;
+  color: $color-accent;
+  margin-bottom: $space-2;
+}
+
+.metricDetail {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: $color-text-2;
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: $space-8;
+  align-items: start;
+
+  @include down(lg) {
+    grid-template-columns: 1fr;
+    gap: $space-6;
+  }
+}
+
+.detailList {
+  display: grid;
+  gap: $space-4;
+
+  li {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: $space-4;
+    font-size: $fs-small;
+    color: $color-text-2;
+
+    strong {
+      @include micro;
+      font-weight: 500;
+      color: $color-text;
+      padding-top: 0.2rem;
+    }
+
+    @include down(sm) {
+      grid-template-columns: 1fr;
+      gap: $space-1;
+    }
+  }
+}
+
+.quote {
+  margin: $space-6 0 0;
+  padding-left: $space-5;
+  border-left: 1px solid $color-accent;
+
+  blockquote {
+    margin: 0 0 $space-3;
+    font-family: $font-display;
+    font-size: 1.35rem;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: $color-text;
+  }
+
+  figcaption {
+    @include micro;
+    color: $color-text-2;
+
+    b {
+      color: $color-accent;
+      font-weight: 500;
+    }
+  }
+}
+
+.shot {
+  margin: 0 0 $space-6;
+  border: 1px solid $color-line-strong;
+  background: $color-bg-2;
+
+  img {
+    width: 100%;
+    height: auto;
+    opacity: 0.92;
+  }
+
+  figcaption {
+    @include micro;
+    padding: $space-2 $space-3;
+    color: $color-text-3;
+    border-top: 1px solid $color-line;
+  }
+}
+
+.earlier {
+  h3 {
+    @include label;
+    color: $color-text-2;
+    margin-bottom: $space-3;
+  }
+
+  li {
+    display: grid;
+    gap: $space-1;
+    padding: $space-4 0;
+    border-top: 1px solid $color-line;
+  }
+
+  .roleTop {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-3;
+    flex-wrap: wrap;
+  }
+
+  .roleTitle {
+    font-family: $font-display;
+    font-size: 1.05rem;
+  }
+
+  .roleWhen {
+    @include micro;
+    color: $color-text-3;
+  }
+
+  .roleCo {
+    @include micro;
+    color: $color-accent-2;
+  }
+
+  p {
+    font-size: 0.9rem;
+    color: $color-text-2;
+  }
+
+  a {
+    @include micro;
+    color: $color-text-2;
+    border-bottom: 1px solid $color-line-strong;
+    justify-self: start;
+    padding-bottom: 2px;
+
+    &:hover {
+      color: $color-accent;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 04 Innovation district
+// ---------------------------------------------------------------------------
+.districtIndex {
+  display: grid;
+  gap: 0;
+  margin-top: $space-6;
+  max-width: 34rem;
+
+  a {
+    display: grid;
+    grid-template-columns: 3rem 1fr auto;
+    align-items: baseline;
+    gap: $space-3;
+    padding: $space-3 0;
+    border-top: 1px solid $color-line-strong;
+    transition: color $dur-hover;
+
+    &:hover {
+      color: $color-accent;
+    }
+  }
+
+  .idx {
+    @include micro;
+    color: $color-accent;
+  }
+
+  .name {
+    font-family: $font-display;
+    font-size: 1.15rem;
+  }
+
+  .kind {
+    @include micro;
+    color: $color-text-3;
+  }
+}
+
+.project {
+  max-width: 52rem;
+  scroll-margin-top: $masthead-h;
+}
+
+.projectHead {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 $space-5;
+  align-items: start;
+  margin-bottom: $space-5;
+}
+
+.projectIndex {
+  font-family: $font-display;
+  font-size: clamp(4rem, 9vw, 8.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(217, 183, 122, 0.65);
+  grid-row: span 3;
+}
+
+.projectTitle {
+  @include display(clamp(2.4rem, 5.4vw, 5.2rem));
+  text-transform: uppercase;
+  margin-bottom: $space-2;
+}
+
+.projectSub {
+  @include label;
+  color: $color-accent;
+}
+
+.projectMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid $color-line-strong;
+  border-bottom: 1px solid $color-line-strong;
+  margin: $space-6 0;
+
+  > div {
+    padding: $space-4 $space-4 $space-4 0;
+
+    &:not(:first-child) {
+      padding-left: $space-4;
+      border-left: 1px solid $color-line;
+    }
+  }
+
+  dd {
+    font-family: $font-display;
+    font-size: clamp(2rem, 4vw, 3.6rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: $space-2;
+  }
+
+  dt {
+    @include micro;
+    color: $color-text-2;
+  }
+
+  .metricNote {
+    display: block;
+    color: $color-text-3;
+    margin-top: $space-1;
+  }
+
+  @include down(sm) {
+    grid-template-columns: 1fr;
+
+    > div:not(:first-child) {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid $color-line;
+    }
+  }
+}
+
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-3 $space-6;
+  counter-reset: hl;
+  margin-bottom: $space-5;
+
+  li {
+    counter-increment: hl;
+    position: relative;
+    padding-left: 2.4rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: $color-text-2;
+
+    &::before {
+      content: counter(hl, decimal-leading-zero);
+      position: absolute;
+      left: 0;
+      top: 0.15rem;
+      @include micro;
+      color: $color-accent-2;
+    }
+  }
+
+  @include down(md) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stack {
+  @include micro;
+  color: $color-text-2;
+  line-height: 1.9;
+
+  b {
+    font-weight: 500;
+    color: $color-text-3;
+    margin-right: $space-2;
+  }
+}
+
+.pipelineWrap {
+  margin: $space-6 0;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $space-5;
+
+  @include down(lg) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $color-line-strong;
+  background: rgba(16, 22, 25, 0.78);
+}
+
+.plateMedia {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid $color-line-strong;
+  background:
+    linear-gradient($color-line 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, $color-line 1px, transparent 1px) 0 0 / 24px 24px,
+    $color-bg-2;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    filter: saturate(0.6) brightness(0.85);
+    transition:
+      filter 0.4s $ease-out,
+      transform 0.6s $ease-out;
+  }
+
+  .plate:hover & img {
+    filter: none;
+    transform: scale(1.02);
+  }
+}
+
+.plateBlueprint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: $font-mono;
+  font-size: $fs-micro;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $color-accent-2;
+
+  span {
+    padding: $space-2 $space-3;
+    border: 1px dashed rgba(145, 183, 176, 0.5);
+  }
+}
+
+.plateBody {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-5;
+  flex: 1;
+
+  h4 {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    font-size: 0.92rem;
+    color: $color-text-2;
+  }
+}
+
+.plateBody .plateStack {
+  font-family: $font-mono;
+  font-size: $fs-micro;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.8;
+  color: $color-text-3;
+}
+
+.plateLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-4;
+  margin-top: auto;
+  padding-top: $space-3;
+}
+
+.credit {
+  @include micro;
+  color: $color-text-3;
+  text-transform: none;
+  letter-spacing: 0.02em;
+
+  a {
+    border-bottom: 1px solid $color-line-strong;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 05 Core
+// ---------------------------------------------------------------------------
+.coreHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: $space-6;
+  align-items: end;
+  margin-bottom: $space-7;
+
+  @include down(lg) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 06 Observatory
+// ---------------------------------------------------------------------------
+.finale {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: $space-8;
+  align-items: end;
+
+  @include down(lg) {
+    grid-template-columns: 1fr;
+    gap: $space-6;
+  }
+}
+
+.finaleTitle {
+  @include display(clamp(2.8rem, 6.4vw, 6.6rem));
+  text-transform: uppercase;
+  line-height: 0.88;
+  margin-bottom: $space-5;
+
+  :global(.split-line):nth-of-type(2) {
+    color: $color-accent;
+  }
+}
+
+.profiles {
+  border-top: 1px solid $color-line-strong;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-top: $space-7;
+  padding-top: $space-4;
+  border-top: 1px solid $color-line;
+  @include micro;
+  color: $color-text-3;
+}

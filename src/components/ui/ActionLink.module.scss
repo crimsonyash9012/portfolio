@@ -1,0 +1,57 @@
+@use "styles/tokens" as *;
+
+.action {
+  @include label;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4;
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  color: $color-text;
+  transition:
+    color $dur-hover $ease-out,
+    background $dur-hover $ease-out,
+    border-color $dur-hover $ease-out;
+}
+
+.primary {
+  background: $color-accent;
+  color: $color-on-accent;
+  border: 1px solid $color-accent;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+}
+
+.line {
+  border: 1px solid $color-line-strong;
+  background: var(--c-action-bg, rgba(16, 22, 25, 0.35));
+
+  &:hover {
+    border-color: $color-accent;
+    color: $color-accent;
+  }
+}
+
+.text {
+  padding-left: 0;
+  padding-right: 0;
+  border-bottom: 1px solid $color-line-strong;
+
+  &:hover {
+    color: $color-accent;
+    border-color: $color-accent;
+  }
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform $dur-hover $ease-out;
+}
+
+.action:hover .arrow {
+  transform: translate(3px, -1px);
+}
