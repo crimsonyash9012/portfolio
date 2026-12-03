@@ -4,32 +4,55 @@ import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { chapters, type FlatStop } from "@/data/chapters";
 import { earlierRoles, oasis } from "@/data/experience";
-import { education, profile, profileLinks } from "@/data/profile";
+import { profile, profileLinks } from "@/data/profile";
 import { featuredProjects, supportingProjects } from "@/data/projects";
 import { skillModules } from "@/data/skills";
+import {
+  aboutBoard,
+  contactBoard,
+  earlierSummary,
+  heroBoard,
+  metricBoards,
+  metricDetail,
+  oasisBoard,
+  projectBoards,
+  reliabilityBoard,
+  skillsBoard,
+  supportingSummary,
+} from "@/data/boards";
 import { SplitText } from "@/components/typography/SplitText";
 import { Counter } from "@/components/typography/Counter";
 import { ActionLink } from "@/components/ui/ActionLink";
 import { ArchitectureDialog } from "@/components/ui/ArchitectureDialog";
 import { CopyEmail } from "@/components/ui/CopyEmail";
 import { Disclosure } from "@/components/ui/Disclosure";
-import { PipelineDiagram } from "@/components/ui/PipelineDiagram";
 import { ProfileLinks } from "@/components/ui/ProfileLinks";
 import { setHoveredModule } from "@/motion/journey-store";
-import s from "@/components/sections/Sections.module.scss";
 import b from "./Installation.module.scss";
 
-const METRIC_GROUPS = [
-  { title: ["Production", "database work."], ids: ["tables", "owned"] },
-  { title: ["Fewer calls,", "faster dashboards."], ids: ["llm", "n1"] },
-  { title: ["Integrations and", "a sturdier codebase."], ids: ["providers", "tests", "migrations"] },
-];
+/**
+ * Boards are short on purpose: what was done, in a line or two, in large
+ * type that reads at a glance from the street. The full detail lives in
+ * Quick View and on the project pages.
+ */
 
 /** Board chrome: a plate with the district code and its place in the journey, like an exhibition label. */
-function Board({ stop, width, children }: { stop: FlatStop; width: number; children: ReactNode }) {
+function Board({
+  stop,
+  width,
+  children,
+}: {
+  stop: FlatStop;
+  width: number;
+  children: ReactNode;
+}) {
   const chapter = chapters[stop.chapterIndex];
   return (
-    <div className={b.board} style={{ width } as CSSProperties} data-kind={stop.kind}>
+    <div
+      className={b.board}
+      style={{ width } as CSSProperties}
+      data-kind={stop.kind}
+    >
       <header className={b.plate} aria-hidden="true">
         <span className={b.code}>{chapter.number}</span>
         <span>{chapter.title}</span>
@@ -40,6 +63,10 @@ function Board({ stop, width, children }: { stop: FlatStop; width: number; child
       <div className={b.body}>{children}</div>
     </div>
   );
+}
+
+function Actions({ children }: { children: ReactNode }) {
+  return <div className={b.actions}>{children}</div>;
 }
 
 /** Entrance: the name is the primary visual element of the opening view. */
@@ -54,24 +81,24 @@ function Hero() {
         {last}
       </h1>
       <p className={b.heroRole}>
-        <span className={b.heroRoleAccent}>{profile.role}</span>
-        <span className={b.heroRoleDash} aria-hidden="true">
+        <span className={b.accent}>{profile.role}</span>
+        <span className={b.dash} aria-hidden="true">
           —
         </span>
         <span>{profile.focus}</span>
       </p>
-      <p className={b.heroLead}>{profile.headline}</p>
-      <div className={`${s.actions} ${b.heroActions}`}>
+      <p className={b.heroLead}>{heroBoard.lead}</p>
+      <Actions>
         <ActionLink href="#projects" variant="primary">
           Explore my work
         </ActionLink>
         <ActionLink href={profile.resume} download>
-          Download resume
+          Resume
         </ActionLink>
         <ActionLink href="#contact" variant="text">
-          Contact me
+          Contact
         </ActionLink>
-      </div>
+      </Actions>
       <p className={b.hint} aria-hidden="true">
         Scroll to enter the city ↓
       </p>
@@ -81,46 +108,36 @@ function Hero() {
 
 function About() {
   return (
-    <div className={b.cols}>
-      <div>
-        <SplitText as="h2" by="lines" lines={["The engineer", "behind the systems."]} className={b.title} />
-        {profile.about.map((p, i) => (
-          <p key={i} className={i === 0 ? b.lead : s.body}>
-            {p}
-          </p>
-        ))}
-      </div>
-      <div className={b.aside}>
-        <figure className={s.portrait}>
-          <Image src={profile.portrait} alt="Portrait of Yash Kumar Gola" width={192} height={205} sizes="96px" />
-          <figcaption>Fig. 01 — {profile.location}</figcaption>
+    <>
+      <div className={b.aboutHead}>
+        <SplitText
+          as="h2"
+          by="lines"
+          lines={aboutBoard.title}
+          className={b.title}
+        />
+        <figure className={b.portrait}>
+          <Image
+            src={profile.portrait}
+            alt="Portrait of Yash Kumar Gola"
+            width={192}
+            height={205}
+            sizes="96px"
+          />
+          <figcaption>{profile.location}</figcaption>
         </figure>
-        <dl className={s.annotations}>
-          <div className={s.wide}>
-            <dt>A.01 Institution</dt>
-            <dd>{education.institution}</dd>
-          </div>
-          <div className={s.wide}>
-            <dt>A.02 Degree</dt>
-            <dd>{education.degree}</dd>
-          </div>
-          <div>
-            <dt>A.03 Period</dt>
-            <dd>{education.period}</dd>
-          </div>
-          <div>
-            <dt>A.04 CGPA</dt>
-            <dd className={s.accentValue}>{education.cgpa}</dd>
-          </div>
-          <div className={s.wide}>
-            <dt>A.05 Problem solving</dt>
-            <dd>
-              <span className={s.accentValue}>{education.dsa}</span> DSA problems solved
-            </dd>
-          </div>
-        </dl>
       </div>
-    </div>
+      <p className={b.lead}>{aboutBoard.lead}</p>
+      <p className={b.text}>{aboutBoard.body}</p>
+      <dl className={b.facts}>
+        {aboutBoard.facts.map((f) => (
+          <div key={f.label}>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
   );
 }
 
@@ -128,24 +145,23 @@ function Oasis() {
   return (
     <>
       <h2 className="sr-only">Experience at {oasis.company}</h2>
-      <SplitText as="p" by="chars" text={oasis.company} className={`${s.company} ${b.company}`} />
-      <p className={s.companyMeta}>
-        <span>{oasis.period}</span>
+      <SplitText as="p" by="chars" text={oasis.company} className={b.company} />
+      <p className={b.meta}>
+        <span className={b.accent}>{oasis.period}</span>
         <span>{oasis.description}</span>
         <span>{oasis.location}</span>
       </p>
-      <p className={b.lead}>{oasis.summary}</p>
-      <ol className={s.transit} aria-label="Role progression">
+      <p className={b.lead}>{oasisBoard.lead}</p>
+      <ol className={b.stages} aria-label="Role progression">
         {oasis.stages.map((st) => (
           <li key={st.title}>
-            <span className={s.when}>{st.period}</span>
-            <span className={s.what}>{st.title}</span>
-            <span className={s.how}>{st.mode}</span>
+            <span className={b.when}>{st.period}</span>
+            <span className={b.what}>{st.title}</span>
+            <span className={b.how}>{st.mode}</span>
           </li>
         ))}
       </ol>
-      <p className={s.note}>Transitioned from freelance development via Upwork into a software development internship with the same team.</p>
-      <ul className={`${s.chips} ${b.chips}`} aria-label="Core stack" style={{ marginTop: "1.25rem" }}>
+      <ul className={b.chips} aria-label="Core stack">
         {oasis.stack.map((t) => (
           <li key={t}>{t}</li>
         ))}
@@ -155,24 +171,37 @@ function Oasis() {
 }
 
 function Metrics({ group }: { group: number }) {
-  const g = METRIC_GROUPS[group];
+  const g = metricBoards[group];
   const metrics = oasis.metrics.filter((m) => g.ids.includes(m.id));
   return (
     <>
-      <p className={s.eyebrow}>
-        Engineering impact <i /> {group + 1} / 3
+      <p className={b.eyebrow}>
+        Impact at {oasis.company} <i /> {group + 1} / {metricBoards.length}
       </p>
-      <SplitText as="h3" by="lines" lines={g.title} className={b.titleSm} />
+      <SplitText
+        as="h3"
+        by="words"
+        text={g.title.join(" ")}
+        className={b.titleSm}
+      />
       <dl className={b.metricRow} style={{ ["--n" as string]: metrics.length }}>
         {metrics.map((m) => (
           <div key={m.id} className={b.metric}>
-            <dt className={s.metricLabel}>{m.label}</dt>
-            <dd className={`${s.metricValue} ${b.metricValue}`}>
-              {m.from !== undefined ? <span className={s.metricFrom}>{m.from} →</span> : null}
-              {typeof m.value === "number" ? <Counter to={m.value} from={m.from ?? 0} /> : <span>{m.value}</span>}
-              {m.suffix ? <span className={s.metricSuffix}>{m.suffix}</span> : null}
+            <dt className={b.metricLabel}>{m.label}</dt>
+            <dd className={b.metricValue}>
+              {m.from !== undefined ? (
+                <span className={b.metricFrom}>{m.from} →</span>
+              ) : null}
+              {typeof m.value === "number" ? (
+                <Counter to={m.value} from={m.from ?? 0} />
+              ) : (
+                <span>{m.value}</span>
+              )}
+              {m.suffix ? (
+                <span className={b.metricSuffix}>{m.suffix}</span>
+              ) : null}
             </dd>
-            <dd className={s.metricDetail}>{m.detail}</dd>
+            <dd className={b.metricDetail}>{metricDetail[m.id]}</dd>
           </div>
         ))}
       </dl>
@@ -182,12 +211,28 @@ function Metrics({ group }: { group: number }) {
 
 function Reliability() {
   return (
-    <div className={b.cols}>
-      <div>
-        <SplitText as="h3" by="lines" lines={["Reliability is", "a feature."]} className={b.titleSm} />
-        <Disclosure label="Infrastructure, observability & security" defaultOpen>
-          <ul className={s.detailList}>
-            {oasis.details.map((d) => (
+    <>
+      <div className={b.cols}>
+        <SplitText
+          as="h3"
+          by="lines"
+          lines={reliabilityBoard.title}
+          className={b.titleSm}
+        />
+        <figure className={b.quote}>
+          <blockquote>“{oasis.testimonial.quote}”</blockquote>
+          <figcaption>
+            <b>★ {oasis.testimonial.rating}</b> · {oasis.testimonial.source}
+          </figcaption>
+        </figure>
+      </div>
+      <div className={b.disclosure}>
+        <Disclosure
+          label="Infrastructure, observability & security"
+          defaultOpen
+        >
+          <ul className={b.points}>
+            {reliabilityBoard.items.map((d) => (
               <li key={d.title}>
                 <strong>{d.title}</strong>
                 <span>{d.body}</span>
@@ -196,103 +241,115 @@ function Reliability() {
           </ul>
         </Disclosure>
       </div>
-      <div>
-        <figure className={`${s.shot} ${b.shot}`}>
-          <Image src={oasis.image.src} alt={oasis.image.alt} width={oasis.image.width} height={oasis.image.height} sizes="520px" />
-          <figcaption>OASIS — evidence synthesis platform (client work)</figcaption>
-        </figure>
-        <figure className={`${s.quote} ${b.quote}`}>
-          <blockquote>“{oasis.testimonial.quote}”</blockquote>
-          <figcaption>
-            <b>★ {oasis.testimonial.rating}</b> · {oasis.testimonial.source}
-          </figcaption>
-        </figure>
-      </div>
-    </div>
+    </>
   );
 }
 
 function Earlier() {
   return (
-    <div className={s.earlier}>
-      <SplitText as="h3" by="lines" lines={["Earlier roles."]} className={b.titleSm} />
-      <ul>
+    <>
+      <SplitText
+        as="h3"
+        by="lines"
+        lines={["Earlier roles."]}
+        className={b.titleSm}
+      />
+      <ul className={b.roles}>
         {earlierRoles.map((r) => (
           <li key={r.title}>
-            <div className={s.roleTop}>
-              <span className={s.roleTitle}>{r.title}</span>
-              <span className={s.roleWhen}>{r.period}</span>
-            </div>
-            <span className={s.roleCo}>
-              {r.company} · {r.location}
-            </span>
-            <p>{r.summary}</p>
+            <span className={b.when}>{r.period}</span>
+            <span className={b.roleTitle}>{r.title}</span>
+            <span className={b.roleCo}>{r.company}</span>
+            <p className={b.roleText}>
+              {earlierSummary[r.company] ?? r.summary}
+            </p>
             {r.certificateUrl ? (
-              <a href={r.certificateUrl} target="_blank" rel="noopener noreferrer">
-                View certificate ↗<span className="sr-only"> for {r.company} (opens in a new tab)</span>
+              <a
+                href={r.certificateUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={b.roleLink}
+              >
+                Certificate ↗
+                <span className="sr-only">
+                  {" "}
+                  for {r.company} (opens in a new tab)
+                </span>
               </a>
             ) : null}
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }
 
-function Project({ slug, narrow }: { slug: string; narrow: boolean }) {
+function Project({ slug }: { slug: string }) {
   const p = featuredProjects.find((x) => x.slug === slug)!;
-  const isRag = slug === "grounded-document-qa";
+  const copy = projectBoards[slug];
   return (
     <article aria-label={p.title}>
       <header className={b.projectHead}>
         <span className={b.projectIndex} aria-hidden="true">
           {p.index}
         </span>
-        <p className={`${s.eyebrow} ${b.projectEyebrow}`}>Featured project · {p.landmark}</p>
-        <SplitText as="h3" by="words" text={p.title} className={b.projectTitle} />
+        <p className={b.eyebrow}>Featured project · {p.landmark}</p>
+        <SplitText
+          as="h3"
+          by="words"
+          text={p.title}
+          className={
+            p.title.length > 14
+              ? `${b.projectTitle} ${b.projectTitleLong}`
+              : b.projectTitle
+          }
+        />
         <p className={b.projectSub}>{p.subtitle}</p>
       </header>
+      <p className={b.lead}>{copy?.lead ?? p.summary}</p>
       <div className={b.projectCols}>
         <div>
-          <p className={b.lead}>{p.summary}</p>
-          <dl className={b.tiles} style={{ ["--n" as string]: p.metrics.length }}>
+          <dl
+            className={b.tiles}
+            style={{ ["--n" as string]: p.metrics.length }}
+          >
             {p.metrics.map((m) => (
               <div key={m.label} className={b.tile}>
                 <dt className={b.tileLabel}>
                   {m.label}
                   {m.note ? <span className={b.tileNote}>{m.note}</span> : null}
                 </dt>
-                <dd className={b.tileValue}>{m.value}</dd>
+                <dd
+                  className={b.tileValue}
+                  data-long={m.value.length > 4 || undefined}
+                >
+                  {m.value}
+                </dd>
               </div>
             ))}
           </dl>
-          {p.caveat ? <p className={b.caveat}>{p.caveat}</p> : null}
+          {copy?.caveat ? <p className={b.caveat}>{copy.caveat}</p> : null}
         </div>
-        <div>
-          <ul className={b.highlights}>
-            {p.highlights.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-          </ul>
-          <p className={b.stack}>
-            <b>Stack</b>
-            {p.stack.join(" · ")}
-          </p>
-        </div>
+        <ul className={b.highlights}>
+          {(copy?.highlights ?? p.highlights.slice(0, 4)).map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
       </div>
-      {isRag ? (
-        <div className={b.pipeline}>
-          <PipelineDiagram steps={p.pipeline} title="Retrieval pipeline" layout={narrow ? "column" : "row"} />
-        </div>
-      ) : null}
-      <div className={`${s.actions} ${b.actions}`}>
-        <ActionLink href={p.repo} variant="primary">
-          View GitHub
-        </ActionLink>
-        <ArchitectureDialog project={p} />
-        <ActionLink href={`/projects/${p.slug}`} variant="text">
-          View project details
-        </ActionLink>
+      <div className={b.projectFoot}>
+        <p className={b.stack}>
+          <b>Stack</b>
+          {(copy?.stack ?? p.stack).join(" · ")}
+        </p>
+        <Actions>
+          <ActionLink href={p.repo} variant="primary">
+            GitHub
+          </ActionLink>
+          <ArchitectureDialog project={p} />
+          <ActionLink href={`/projects/${p.slug}`} variant="text">
+            Details
+          </ActionLink>
+        </Actions>
       </div>
     </article>
   );
@@ -301,36 +358,41 @@ function Project({ slug, narrow }: { slug: string; narrow: boolean }) {
 function Supporting({ slug }: { slug: string }) {
   const p = supportingProjects.find((x) => x.slug === slug)!;
   return (
-    <article className={b.plateRow} aria-label={p.title}>
-      <div className={s.plateMedia}>
-        {p.image ? (
-          <Image src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="360px" />
-        ) : (
-          <div className={s.plateBlueprint} aria-hidden="true">
-            <span>{p.kind}</span>
-          </div>
-        )}
-      </div>
+    <article
+      className={p.image ? b.plateRow : `${b.plateRow} ${b.plateRowText}`}
+      aria-label={p.title}
+    >
+      {p.image ? (
+        <div className={b.plateMedia}>
+          <Image
+            src={p.image.src}
+            alt={p.image.alt}
+            width={p.image.width}
+            height={p.image.height}
+            sizes="360px"
+          />
+        </div>
+      ) : null}
       <div className={b.plateText}>
-        <p className={s.eyebrow}>Supporting project · {p.kind}</p>
+        <p className={b.eyebrow}>{p.kind}</p>
         <h3 className={b.titleSm}>{p.title}</h3>
-        <p className={s.body}>{p.summary}</p>
-        <p className={s.stack}>{p.stack.join(" · ")}</p>
+        <p className={b.text}>{supportingSummary[p.slug] ?? p.summary}</p>
+        <p className={b.stack}>{p.stack.slice(0, 5).join(" · ")}</p>
         {p.credit ? (
-          <p className={s.credit}>
+          <p className={b.credit}>
             <a href={p.credit.href} target="_blank" rel="noopener noreferrer">
               {p.credit.label}
             </a>
           </p>
         ) : null}
-        <div className={s.actions} style={{ marginTop: "1rem" }}>
+        <Actions>
           {p.repo ? <ActionLink href={p.repo}>GitHub</ActionLink> : null}
           {p.live ? (
             <ActionLink href={p.live} variant="primary">
               Live demo
             </ActionLink>
           ) : null}
-        </div>
+        </Actions>
       </div>
     </article>
   );
@@ -357,7 +419,9 @@ const SKILL_ICONS: Record<string, ReactNode> = {
       <path d="M8.5 20.5h7M12 16.5v4" />
     </>
   ),
-  infra: <path d="M7 18.5h10.5a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.6 9.2 4.66 4.66 0 0 0 7 18.5z" />,
+  infra: (
+    <path d="M7 18.5h10.5a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.6 9.2 4.66 4.66 0 0 0 7 18.5z" />
+  ),
   fundamentals: (
     <>
       <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
@@ -370,12 +434,26 @@ const SKILL_ICONS: Record<string, ReactNode> = {
 function Skills() {
   return (
     <>
-      <SplitText as="h2" by="lines" lines={["The systems I build with."]} className={b.titleSm} />
+      <SplitText
+        as="h2"
+        by="lines"
+        lines={["The systems I build with."]}
+        className={b.titleSm}
+      />
       <ul className={b.skillGrid}>
         {skillModules.map((m) => (
-          <li key={m.id} className={b.skillCard} onPointerEnter={() => setHoveredModule(m.id)} onPointerLeave={() => setHoveredModule(null)}>
+          <li
+            key={m.id}
+            className={b.skillCard}
+            onPointerEnter={() => setHoveredModule(m.id)}
+            onPointerLeave={() => setHoveredModule(null)}
+          >
             <div className={b.skillHead}>
-              <svg className={b.skillIcon} viewBox="0 0 24 24" aria-hidden="true">
+              <svg
+                className={b.skillIcon}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 {SKILL_ICONS[m.id]}
               </svg>
               <span className={b.skillCode}>
@@ -385,7 +463,7 @@ function Skills() {
             </div>
             <h3>{m.title}</h3>
             <ul className={b.skillItems}>
-              {m.items.map((it) => (
+              {(skillsBoard[m.id] ?? m.items).map((it) => (
                 <li key={it}>{it}</li>
               ))}
             </ul>
@@ -399,27 +477,36 @@ function Skills() {
 function Contact() {
   return (
     <>
-      <div className={b.cols}>
+      <div className={`${b.cols} ${b.contactCols}`}>
         <div>
-          <SplitText as="h2" by="lines" lines={["Let's build something", "that matters."]} className={`${s.finaleTitle} ${b.finaleTitle}`} />
-          <p className={b.lead}>Interested in building reliable software, scalable systems and meaningful AI-powered products? Let&apos;s connect.</p>
-          <div className={s.actions}>
+          <SplitText
+            as="h2"
+            by="lines"
+            lines={contactBoard.title}
+            className={b.finaleTitle}
+          />
+          <p className={b.lead}>{contactBoard.lead}</p>
+          <Actions>
             <ActionLink href={`mailto:${profile.email}`} variant="primary">
-              Contact me
+              Email me
             </ActionLink>
             <ActionLink href={profile.resume} download>
-              Download resume
+              Resume
             </ActionLink>
             <CopyEmail email={profile.email} />
             <ActionLink href="#arrival" variant="text">
-              Return to the beginning
+              Back to the start
             </ActionLink>
-          </div>
+          </Actions>
         </div>
-        <ProfileLinks links={profileLinks} email={profile.email} />
+        <div className={b.links}>
+          <ProfileLinks links={profileLinks} email={profile.email} />
+        </div>
       </div>
-      <footer className={s.footer}>
-        <span>© {new Date().getFullYear()} {profile.name}</span>
+      <footer className={b.footer}>
+        <span>
+          © {new Date().getFullYear()} {profile.name}
+        </span>
         <span>
           {profile.location} · {profile.timezone}
         </span>
@@ -429,7 +516,13 @@ function Contact() {
   );
 }
 
-export function Installation({ stop, width }: { stop: FlatStop; width: number }) {
+export function Installation({
+  stop,
+  width,
+}: {
+  stop: FlatStop;
+  width: number;
+}) {
   const narrow = width < 700;
   let content: ReactNode;
   switch (stop.kind) {
@@ -452,7 +545,7 @@ export function Installation({ stop, width }: { stop: FlatStop; width: number })
       content = <Earlier />;
       break;
     case "project":
-      content = <Project slug={stop.ref!} narrow={narrow} />;
+      content = <Project slug={stop.ref!} />;
       break;
     case "supporting":
       content = <Supporting slug={stop.ref!} />;

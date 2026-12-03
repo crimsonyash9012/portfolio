@@ -2,8 +2,8 @@
  * Streets and ground: the main road (asphalt, gutters, markings), real curbs
  * with a vertical face, tiled pavements, side streets with pedestrian
  * crossings, warm light strips along the curbs, the stone ground plane with
- * baked contact shadows (an AO texture painted from every footprint) and the
- * sky dome.
+ * baked contact shadows (an AO texture painted from every footprint). The sky
+ * lives in atmosphere.ts.
  */
 
 import * as THREE from "three";
@@ -15,7 +15,6 @@ import {
   createGroundMaterial,
   createPavementMaterial,
   createRoadMaterial,
-  createSkyMaterial,
   createGlowMaterial,
   PALETTE,
 } from "../materials/world-materials";
@@ -156,7 +155,7 @@ function createSpillMaterial(strength: number) {
   });
 }
 
-export function buildStreets(scene: THREE.Scene, road: Road, sunDir: THREE.Vector3) {
+export function buildStreets(scene: THREE.Scene, road: Road) {
   const group = new THREE.Group();
   group.name = "streets";
   const half = ROAD.width / 2;
@@ -230,12 +229,6 @@ export function buildStreets(scene: THREE.Scene, road: Road, sunDir: THREE.Vecto
   const zebraMesh = add(merge(zebra), new THREE.MeshStandardMaterial({ color: 0xdedbd4, roughness: 0.72, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   zebraMesh.name = "crossings";
   scene.add(group);
-
-  // Sky dome.
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(1400, 48, 24), createSkyMaterial(sunDir));
-  sky.renderOrder = -10;
-  sky.frustumCulled = false;
-  scene.add(sky);
   return group;
 }
 

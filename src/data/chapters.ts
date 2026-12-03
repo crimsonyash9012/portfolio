@@ -125,7 +125,7 @@ export const chapters: Chapter[] = [
     location: "Knowledge Campus",
     navLabel: "About",
     anchor: "about",
-    installations: [{ id: "about", kind: "about", label: "About me and education", s: 330, side: -1, lateral: 11, width: 980, mobileWidth: 560 }],
+    installations: [{ id: "about", kind: "about", label: "About me and education", s: 330, side: -1, lateral: 11, width: 940, mobileWidth: 470 }],
   },
   {
     id: "corporate",
@@ -134,7 +134,7 @@ export const chapters: Chapter[] = [
     location: "Corporate District",
     navLabel: "Experience",
     anchor: "experience",
-    installations: [{ id: "oasis", kind: "oasis", label: "Experience at Oasis.io", s: 440, side: 1, lateral: 11, width: 940, mobileWidth: 560 }],
+    installations: [{ id: "oasis", kind: "oasis", label: "Experience at Oasis.io", s: 440, side: 1, lateral: 11, width: 920, mobileWidth: 470 }],
   },
   {
     id: "engineering",
@@ -143,11 +143,11 @@ export const chapters: Chapter[] = [
     location: "Engineering Campus",
     anchor: "impact",
     installations: [
-      { id: "metrics-a", kind: "metrics", ref: "0", label: "Engineering impact: database work", s: 520, side: -1, lateral: 10, width: 860, mobileWidth: 520, reading: 55 },
-      { id: "metrics-b", kind: "metrics", ref: "1", label: "Engineering impact: performance", s: 575, side: 1, lateral: 10, width: 860, mobileWidth: 520, reading: 55 },
-      { id: "metrics-c", kind: "metrics", ref: "2", label: "Engineering impact: integrations and quality", s: 630, side: -1, lateral: 10, width: 1020, mobileWidth: 520, reading: 55 },
-      { id: "reliability", kind: "reliability", label: "Reliability, infrastructure and security", s: 705, side: 1, lateral: 12, width: 1120, mobileWidth: 560 },
-      { id: "earlier", kind: "earlier", label: "Earlier roles", s: 770, side: -1, lateral: 11, width: 860, mobileWidth: 540 },
+      { id: "metrics-a", kind: "metrics", ref: "0", label: "Engineering impact: database work", s: 520, side: -1, lateral: 10, width: 880, mobileWidth: 460, reading: 55 },
+      { id: "metrics-b", kind: "metrics", ref: "1", label: "Engineering impact: performance", s: 575, side: 1, lateral: 10, width: 880, mobileWidth: 460, reading: 55 },
+      { id: "metrics-c", kind: "metrics", ref: "2", label: "Engineering impact: integrations and quality", s: 630, side: -1, lateral: 10, width: 1000, mobileWidth: 460, reading: 55 },
+      { id: "reliability", kind: "reliability", label: "Reliability, infrastructure and security", s: 705, side: 1, lateral: 12, width: 1040, mobileWidth: 470 },
+      { id: "earlier", kind: "earlier", label: "Earlier roles", s: 770, side: -1, lateral: 11, width: 900, mobileWidth: 470 },
     ],
   },
   {
@@ -158,7 +158,7 @@ export const chapters: Chapter[] = [
     navLabel: "Projects",
     anchor: "projects",
     installations: [
-      { id: "human-atlas", kind: "project", ref: "human-atlas", label: "Human Atlas project", s: 870, side: 1, lateral: 12, width: 1240, mobileWidth: 560, reading: 90 },
+      { id: "human-atlas", kind: "project", ref: "human-atlas", label: "Human Atlas project", s: 870, side: 1, lateral: 12, width: 1040, mobileWidth: 470, reading: 90 },
     ],
   },
   {
@@ -167,7 +167,7 @@ export const chapters: Chapter[] = [
     title: "Research Archive",
     location: "Research Archive",
     installations: [
-      { id: "grounded-qa", kind: "project", ref: "grounded-document-qa", label: "Grounded Document Q&A project", s: 975, side: -1, lateral: 12, width: 1400, mobileWidth: 560, reading: 90 },
+      { id: "grounded-qa", kind: "project", ref: "grounded-document-qa", label: "Grounded Document Q&A project", s: 975, side: -1, lateral: 12, width: 1040, mobileWidth: 470, reading: 90 },
     ],
   },
   {
@@ -177,9 +177,9 @@ export const chapters: Chapter[] = [
     location: "Technology District",
     anchor: "more-projects",
     installations: [
-      { id: "codetracer", kind: "supporting", ref: "codetracer", label: "CodeTracer project", s: 1060, side: 1, lateral: 10, width: 820, mobileWidth: 520, reading: 50 },
-      { id: "stakestock", kind: "supporting", ref: "stakestock", label: "StakeStock project", s: 1110, side: -1, lateral: 10, width: 820, mobileWidth: 520, reading: 50 },
-      { id: "smart-trip-planner", kind: "supporting", ref: "smart-trip-planner", label: "Smart Trip Planner project", s: 1160, side: 1, lateral: 10, width: 820, mobileWidth: 520, reading: 50 },
+      { id: "codetracer", kind: "supporting", ref: "codetracer", label: "CodeTracer project", s: 1060, side: 1, lateral: 10, width: 880, mobileWidth: 460, reading: 50 },
+      { id: "stakestock", kind: "supporting", ref: "stakestock", label: "StakeStock project", s: 1110, side: -1, lateral: 10, width: 880, mobileWidth: 460, reading: 50 },
+      { id: "smart-trip-planner", kind: "supporting", ref: "smart-trip-planner", label: "Smart Trip Planner project", s: 1160, side: 1, lateral: 10, width: 880, mobileWidth: 460, reading: 50 },
     ],
   },
   {
@@ -189,7 +189,7 @@ export const chapters: Chapter[] = [
     location: "Computing Centre",
     navLabel: "Skills",
     anchor: "skills",
-    installations: [{ id: "skills", kind: "skills", label: "Technical skills", s: 1250, side: 1, lateral: 12, angle: 0.42, width: 1500, mobileWidth: 520, fill: 0.8, reading: 80, travelHeight: 9 }],
+    installations: [{ id: "skills", kind: "skills", label: "Technical skills", s: 1250, side: 1, lateral: 12, angle: 0.42, width: 1240, mobileWidth: 460, fill: 0.8, reading: 80, travelHeight: 9 }],
   },
   {
     id: "observation",
@@ -209,8 +209,8 @@ export const chapters: Chapter[] = [
         base: 13.4,
         facing: "forward",
         angle: 0,
-        width: 1120,
-        mobileWidth: 560,
+        width: 1040,
+        mobileWidth: 470,
         fill: 0.6,
         elevate: 4,
         offset: 0.3,

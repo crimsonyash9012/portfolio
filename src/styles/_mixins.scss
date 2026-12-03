@@ -52,7 +52,7 @@ $breakpoints: (
 @mixin display($size: $fs-title) {
   font-family: $font-display;
   font-size: $size;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: $tracking-title;
   line-height: 0.95;
   text-wrap: balance;

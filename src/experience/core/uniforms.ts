@@ -6,8 +6,8 @@ export function createWorldUniforms() {
     uTime: { value: 0 },
     /** Construction reveal height: geometry above this is discarded. */
     uBuild: { value: 9999 },
-    /** Direction towards the sun (normalised), for facade recess shading. */
-    uSunDir: { value: new THREE.Vector3(-0.5, 0.7, 0.5).normalize() },
+    /** Direction towards the sun (normalised): lighting, sky, clouds, recess shading. */
+    uSunDir: { value: new THREE.Vector3(-0.72, 0.52, 0.46).normalize() },
     /** Active destination focus point (ground highlight). */
     uFocus: { value: new THREE.Vector3() },
     uFocusStrength: { value: 0 },

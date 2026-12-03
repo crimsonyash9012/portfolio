@@ -8,10 +8,16 @@
  * is read square-on, then slides past and behind the visitor.
  *
  * Behind every board stands a physical WebGL structure (bevelled frame,
- * supports, pedestal, warm light; see structures.ts) that casts shadows and
- * is correctly occluded by buildings. Because
- * HTML always paints above the canvas, the layer also tests sight lines
- * against building AABBs and fades a board that a building would hide.
+ * supports, pedestal, warm light; see structures.ts) that casts shadows.
+ *
+ * Occlusion is real: the HTML layer sits *below* the WebGL canvas, and each
+ * board has a matching "window" mesh in the 3D scene. The window is depth
+ * tested like any object and clears the canvas to transparent where it is
+ * visible, so the HTML shows through exactly there. A lamp post, tree or
+ * building corner in front of a board is drawn over it; anything behind it
+ * is hidden. Fading a board fades its window (the canvas shows through).
+ * Sight lines are still tested against building AABBs, only to stop a
+ * hidden board from catching clicks.
  */
 
 import * as THREE from "three";
@@ -21,7 +27,7 @@ import type { TimelineStop } from "@/motion/camera-timeline";
 import type { Road } from "../layout";
 import type { Occluder } from "../city/CityBuilder";
 import { boardFrame, readingPoses, travelVias, type BoardFrame } from "./frames";
-import { buildStructure, createStructureMaterials, disposeStructureMaterials, type BoardRect } from "./structures";
+import { BOARD_RADIUS_PX, buildStructure, createStructureMaterials, disposeStructureMaterials, roundedRect, type BoardRect } from "./structures";
 
 const DEFAULT_SCALE = 0.0105;
 const NARROW = 760;
@@ -35,6 +41,8 @@ type Item = {
   width: number;
   height: number;
   board: THREE.Group;
+  /** Depth-tested window through the canvas onto the HTML. */
+  window: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   opacity: number;
   centre: THREE.Vector3;
   /** Last real CSS size (a hidden board, display: none, measures 0). */
@@ -81,6 +89,35 @@ class OccluderGrid {
     }
     return true;
   }
+}
+
+/**
+ * Clears the canvas where the board is visible: colour and alpha are scaled
+ * by (1 − opacity), so at full opacity the canvas is transparent there and
+ * the HTML beneath shows through; in between, the city shows through the
+ * board as it fades. Writes depth, so objects behind the board stay hidden.
+ */
+function createWindowMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: { uOpacity: { value: 0 } },
+    vertexShader: /* glsl */ `
+      void main() {
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uOpacity;
+      void main() {
+        gl_FragColor = vec4(0.0, 0.0, 0.0, uOpacity);
+      }
+    `,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.ZeroFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+  });
 }
 
 function rayBox(o: THREE.Vector3, d: THREE.Vector3, b: Occluder): number | null {
@@ -133,7 +170,14 @@ export class SpatialLayer {
     const board = new THREE.Group();
     board.name = `board-${stop.id}`;
     this.world.add(board);
-    this.items.push({ stop, el, obj, frame, scale: stop.scale ?? DEFAULT_SCALE, width: 0, height: 0, board, opacity: 0, centre: new THREE.Vector3(), cssW: 0, cssH: 0, builtKey: "" });
+    const win = new THREE.Mesh(new THREE.BufferGeometry(), createWindowMaterial());
+    win.name = `board-window-${stop.id}`;
+    // After every opaque surface (and the sky), before transparent ones.
+    win.renderOrder = 20;
+    win.visible = false;
+    win.quaternion.copy(frame.quaternion);
+    this.world.add(win);
+    this.items.push({ stop, el, obj, frame, scale: stop.scale ?? DEFAULT_SCALE, width: 0, height: 0, board, window: win, opacity: 0, centre: new THREE.Vector3(), cssW: 0, cssH: 0, builtKey: "" });
   }
 
   setSize(w: number, h: number) {
@@ -167,6 +211,7 @@ export class SpatialLayer {
       it.centre = it.frame.ground.clone().setY(it.frame.base + it.height / 2);
       it.obj.position.copy(it.centre);
       it.obj.scale.setScalar(it.scale);
+      it.window.position.copy(it.centre);
       if (shown || !it.builtKey) this.buildBoard(it, w, h);
     }
     const vp = { aspect: camera.aspect, fov: camera.fov };
@@ -193,10 +238,17 @@ export class SpatialLayer {
     it.builtKey = key;
     it.board.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     it.board.clear();
+    // Window: the board's face, inset 1 CSS px so the HTML always covers its
+    // anti-aliased edge, with concentric rounded corners.
+    const inset = 1;
+    const shape = roundedRect((cssW - inset * 2) * it.scale, (cssH - inset * 2) * it.scale, (BOARD_RADIUS_PX - inset) * it.scale, new THREE.Shape());
+    it.window.geometry.dispose();
+    it.window.geometry = new THREE.ShapeGeometry(shape, 6);
     buildStructure(it.board, it.stop, it.frame, it.centre, it.scale, it.width, { w: cssW, h: cssH }, rects, this.mats, this.road);
   }
 
-  render(camera: THREE.PerspectiveCamera, dt: number) {
+  /** Per-frame visibility; call before the WebGL render (it drives the windows). */
+  update(camera: THREE.PerspectiveCamera, dt: number) {
     this.frameCount++;
     const testOcclusion = this.frameCount % 3 === 0;
     camera.getWorldDirection(this.forward);
@@ -211,16 +263,22 @@ export class SpatialLayer {
       else {
         target *= 1 - THREE.MathUtils.smoothstep(dist, 150, 260);
         if (testOcclusion) it.el.dataset.occluded = this.occluded(it, camera.position) ? "1" : "0";
-        if (it.el.dataset.occluded === "1") target = 0;
       }
       it.opacity += (target - it.opacity) * k;
       const visible = it.opacity > 0.01;
       it.obj.visible = visible;
+      it.window.visible = visible;
+      it.window.material.uniforms.uOpacity.value = it.opacity;
       if (visible) {
-        it.el.style.opacity = it.opacity.toFixed(3);
-        it.el.style.pointerEvents = it.opacity > 0.6 && dist < 90 ? "auto" : "none";
+        // The HTML stays opaque; the window carries the fade.
+        if (it.el.style.opacity !== "1") it.el.style.opacity = "1";
+        const blocked = it.el.dataset.occluded === "1";
+        it.el.style.pointerEvents = !blocked && it.opacity > 0.6 && dist < 90 ? "auto" : "none";
       }
     }
+  }
+
+  render(camera: THREE.PerspectiveCamera) {
     this.renderer.render(this.scene, camera);
   }
 
@@ -254,7 +312,9 @@ export class SpatialLayer {
       it.el.remove();
       it.el.style.cssText = "";
       it.board.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
-      this.world.remove(it.board);
+      this.world.remove(it.board, it.window);
+      it.window.geometry.dispose();
+      it.window.material.dispose();
     }
     this.items = [];
     disposeStructureMaterials(this.mats);

@@ -1,9 +1,11 @@
 /**
- * Architectural daylight for a white model: a warm sun that casts the only
- * shadows (its frustum follows the camera's focus so one shadow map stays
- * sharp wherever the visitor is), a sky/ground hemisphere with a warm stone
- * bounce, and a weak cool fill so shaded faces keep their form. Image-based
- * light from the procedural sky (see environment.ts) adds the rest.
+ * Daylight for a white model city: a warm, fairly low sun from the side that
+ * casts the only shadows (its frustum follows the camera's focus so one shadow
+ * map stays sharp wherever the visitor is), a cool blue sky / warm stone
+ * hemisphere, and a weak cool fill so shaded faces keep their form. The warm
+ * sun against cool sky light is what gives faces, roofs and shadows their
+ * colour. Image-based light from the procedural sky (see environment.ts) adds
+ * the rest, and drifting clouds dim the sun locally (atmosphere.ts).
  */
 
 import * as THREE from "three";
@@ -17,10 +19,11 @@ export class WorldLighting {
 
   constructor(tier: TierSettings, sunDir: THREE.Vector3) {
     // Without image-based light (low tier) the hemisphere carries the ambient alone.
-    const hemiIntensity = tier.tier === "low" ? 2.1 : 1.05;
-    this.group.add(new THREE.HemisphereLight(0xedf2f7, 0xe0dbd1, hemiIntensity));
-    this.sun = new THREE.DirectionalLight(0xfff2e2, 2.45);
-    this.offset = sunDir.clone().multiplyScalar(170);
+    const hemiIntensity = tier.tier === "low" ? 1.9 : 0.9;
+    this.group.add(new THREE.HemisphereLight(0xdae5f0, 0xeadbc4, hemiIntensity));
+    // Added first so it is the first directional light (cloud shadows rely on it).
+    this.sun = new THREE.DirectionalLight(0xffe6c6, 3.4);
+    this.offset = sunDir.clone().multiplyScalar(210);
     this.sun.castShadow = tier.shadows;
     if (tier.shadows) {
       this.sun.shadow.mapSize.set(tier.shadowMapSize, tier.shadowMapSize);
@@ -31,14 +34,14 @@ export class WorldLighting {
       cam.top = r;
       cam.bottom = -r;
       cam.near = 10;
-      cam.far = 440;
+      cam.far = 520;
       this.sun.shadow.bias = -0.00035;
       this.sun.shadow.normalBias = 0.5;
       this.sun.shadow.radius = 3;
-      this.sun.shadow.intensity = 0.82;
+      this.sun.shadow.intensity = 0.86;
     }
     this.group.add(this.sun, this.sun.target);
-    const fill = new THREE.DirectionalLight(0xe1e9f0, 0.3);
+    const fill = new THREE.DirectionalLight(0xcfdff0, 0.32);
     fill.position.set(-sunDir.x * 100, 50, -sunDir.z * 100);
     this.group.add(fill);
   }

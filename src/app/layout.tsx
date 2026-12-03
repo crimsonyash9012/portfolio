@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Geist, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { SITE_URL, education, profile, profileLinks } from "@/data/profile";
 import { prefsBootScript } from "@/motion/journey-store";
 import "@/styles/globals.scss";
 
-const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", display: "swap", weight: ["400", "500", "600", "700"] });
-const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", weight: ["400", "500"] });
+// Satoshi (display) + Geist (text) + IBM Plex Mono (labels).
+const display = localFont({ src: "./fonts/Satoshi-Variable.woff2", variable: "--font-display", display: "swap", weight: "300 900" });
+const body = Geist({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -284,8 +284,9 @@ function merged(parts: THREE.BufferGeometry[]) {
 }
 
 /**
- * Streetlights (same positions as before), pedestrian lanterns opposite
- * them, bollards at every crossing, and warm light pools on the paving.
+ * Streetlights, pedestrian lanterns opposite them, bollards at every
+ * crossing, and warm light pools on the paving. Masts and lanterns keep out
+ * of the installation zones so boards stay unobstructed.
  */
 export function buildLighting(scene: THREE.Scene, road: Road, city: CityBuilder, shadows: boolean) {
   const lightMats: THREE.Matrix4[] = [];
@@ -301,7 +302,9 @@ export function buildLighting(scene: THREE.Scene, road: Road, city: CityBuilder,
   };
   for (let s = 10; s < road.length; s += 24) {
     const side = Math.round(s / 24) % 2 ? 1 : -1;
-    lightMats.push(place(s, side * CURB_LINE, true).mx);
+    // Keep clear of installation zones, so no mast stands between a board and its viewer.
+    const light = place(s, side * CURB_LINE, true);
+    if (!city.blocked(light.p.x, light.p.z, 1)) lightMats.push(light.mx);
     const lantern = place(s, -side * CURB_LINE, true);
     if (!city.blocked(lantern.p.x, lantern.p.z, 1) && !SIDE_STREETS.some((st) => Math.abs(st - s) < 7)) {
       lanternMats.push(lantern.mx);

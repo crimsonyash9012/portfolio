@@ -9,10 +9,15 @@
   overflow: clip;
 }
 
+// The canvas paints above the HTML installations: each board shows through a
+// depth-tested window in the 3D scene, so objects in front of it hide it like
+// real objects (see SpatialLayer). Pointer input passes through to the HTML.
 .canvas {
   position: absolute;
   inset: 0;
+  z-index: 1;
   display: block;
+  pointer-events: none;
   width: 100%;
   height: 100%;
   opacity: 0;
@@ -26,8 +31,9 @@
 .layer {
   position: absolute;
   inset: 0;
+  z-index: 0;
   overflow: clip;
-  // HTML installations sit above the canvas but let wheel/touch pass through.
+  // Only the boards themselves take pointer input; wheel/touch pass through.
   pointer-events: none;
 }
 
@@ -35,9 +41,10 @@
   // Positioned by CSS3DRenderer (absolute, matrix3d). Keep text crisp.
   outline: none;
 
+  // Inset: the canvas covers everything outside the board's face.
   &:focus-visible > * {
     outline: 2px solid $color-accent;
-    outline-offset: 6px;
+    outline-offset: -8px;
   }
 }
 

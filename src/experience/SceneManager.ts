@@ -22,11 +22,12 @@ import { buildLandmarks, type Animated } from "./city/Landmarks";
 import { buildGround, buildStreets } from "./city/Streets";
 import { buildBanners, buildBenches, buildLighting, buildTrees } from "./city/Props";
 import { createBuildingMaterial } from "./materials/building-material";
-import { PALETTE, createEdgeMaterial } from "./materials/world-materials";
+import { createEdgeMaterial } from "./materials/world-materials";
 import { createSkyEnvironment } from "./environment";
+import { ATMOSPHERE, applyCloudShadows, createCloudMap, createSky } from "./atmosphere";
 import { AdaptiveQuality, detectTier, type TierSettings } from "./core/quality";
 import { createWorldUniforms, type WorldUniforms } from "./core/uniforms";
-import { boardFrame } from "./spatial/frames";
+import { boardFrame, readingDirection } from "./spatial/frames";
 import { SpatialLayer } from "./spatial/SpatialLayer";
 
 export type WorldCallbacks = {
@@ -59,6 +60,7 @@ export class SceneManager {
   private edges: THREE.ShaderMaterial;
   private focus = new THREE.Vector3();
   private envTarget: THREE.WebGLRenderTarget | null = null;
+  private cloudTarget: THREE.WebGLRenderTarget;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -66,7 +68,10 @@ export class SceneManager {
     private callbacks: WorldCallbacks = {},
   ) {
     this.tier = detectTier();
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.tier.antialias, powerPreference: "high-performance", stencil: false });
+    // Alpha: the canvas paints above the HTML boards and opens a depth-tested
+    // window where each board is visible (see SpatialLayer), so objects in
+    // front of a board correctly hide it.
+    this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: this.tier.antialias, powerPreference: "high-performance", stencil: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     // Neutral (Khronos PBR) tone mapping keeps the ivory palette true while
     // rolling off highlights, so sunlit white never clips.
@@ -74,7 +79,7 @@ export class SceneManager {
     this.renderer.toneMappingExposure = 1;
     this.renderer.shadowMap.enabled = this.tier.shadows;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.setClearColor(PALETTE.atmosphere, 1);
+    this.renderer.setClearColor(ATMOSPHERE.haze, 1);
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.5, 3000);
     this.quality = new AdaptiveQuality(this.tier, (dpr) => {
@@ -85,10 +90,13 @@ export class SceneManager {
     this.edges = createEdgeMaterial(this.u, { opacity: 0.4, far: 230 });
     this.lighting = new WorldLighting(this.tier, this.u.uSunDir.value);
     this.scene.add(this.lighting.group);
-    // Atmospheric haze: distant blocks dissolve into the pale sky.
-    this.scene.fog = new THREE.FogExp2(PALETTE.atmosphere, 0.0029);
+    // Atmospheric haze: distant blocks dissolve into the pale horizon.
+    this.scene.fog = new THREE.FogExp2(ATMOSPHERE.haze, 0.0027);
+    // One small GPU-rendered cloud field feeds the sky, the environment and cloud shadows.
+    this.cloudTarget = createCloudMap(this.renderer);
+    this.scene.add(createSky(this.u, this.cloudTarget.texture));
     if (this.tier.tier !== "low") {
-      this.envTarget = createSkyEnvironment(this.renderer, this.u.uSunDir.value);
+      this.envTarget = createSkyEnvironment(this.renderer, this.u, this.cloudTarget.texture);
       this.scene.environment = this.envTarget.texture;
       this.scene.environmentIntensity = 0.55;
     }
@@ -112,7 +120,7 @@ export class SceneManager {
     const road = this.road;
     const city = this.city;
     return [
-      { id: "streets", label: "Initializing world", run: () => buildStreets(this.scene, road, this.u.uSunDir.value) },
+      { id: "streets", label: "Initializing world", run: () => buildStreets(this.scene, road) },
       {
         id: "landmarks",
         label: "Loading architecture",
@@ -142,6 +150,15 @@ export class SceneManager {
         id: "props",
         label: "Preparing environment",
         run: async () => {
+          // Sight lines: no tree, mast or lantern between a board and its
+          // reading camera. Added after the city is planned, so they move
+          // street furniture only, never buildings.
+          for (const s of stops) {
+            const f = boardFrame(s, road);
+            const halfWidth = (s.width * (s.scale ?? 0.0105)) / 2;
+            const far = f.ground.clone().addScaledVector(readingDirection(s, f, road), 32);
+            city.zones.push({ ax: f.ground.x, az: f.ground.z, bx: far.x, bz: far.z, r: halfWidth + 2.5 });
+          }
           // Banners first: they reserve their spots before trees and lanterns.
           await buildBanners(this.scene, road, city);
           const planters = buildTrees(this.scene, road, city, this.landmarkTrees, this.tier.trees, this.tier.shadows);
@@ -150,7 +167,14 @@ export class SceneManager {
         },
       },
       // Compile every shader up front so the first frames of the journey never hitch.
-      { id: "warmup", label: "Entering the world", run: () => this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined) },
+      {
+        id: "warmup",
+        label: "Entering the world",
+        run: () => {
+          applyCloudShadows(this.scene, this.u, this.cloudTarget.texture);
+          return this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
+        },
+      },
     ];
   }
 
@@ -175,6 +199,8 @@ export class SceneManager {
       const el = content.get(s.id);
       if (el) this.spatial.register(s, el);
     }
+    // Board structures arrive after the warm-up: give them the same cloud shadows.
+    applyCloudShadows(this.scene, this.u, this.cloudTarget.texture);
     this.resize();
     // Attach the HTML so it can be measured, then lay out boards + camera.
     this.spatial.renderer.render(this.spatial.scene, this.camera);
@@ -222,8 +248,9 @@ export class SceneManager {
     this.u.uFocusStrength.value = 1;
     for (const a of this.animated) a.update(this.time, animate ? dt : 0, active.id);
     this.lighting.follow(this.camera.position, this.cameraCtl.target, force ? 10 : dt);
+    this.spatial?.update(this.camera, dt);
     this.renderer.render(this.scene, this.camera);
-    this.spatial?.render(this.camera, dt);
+    this.spatial?.render(this.camera);
   }
 
   /** Programmatic verification hooks (camera, anchors, projections). */
@@ -265,6 +292,7 @@ export class SceneManager {
     });
     this.u.uAO.value?.dispose();
     this.envTarget?.dispose();
+    this.cloudTarget.dispose();
     this.scene.environment = null;
     this.renderer.dispose();
     // The canvas is discarded by the caller; releasing the context is safe here.

@@ -60,6 +60,20 @@ export function boardFrame(stop: FlatStop, road: Road): BoardFrame {
 export type Viewport = { aspect: number; fov: number };
 
 /**
+ * Horizontal direction from a board towards its reading camera on wide
+ * screens: slightly oblique, from further back along the road, so the board
+ * reads as an object standing in the street rather than a flat screen.
+ */
+export function readingDirection(stop: FlatStop, frame: BoardFrame, road: Road) {
+  if (stop.pitch || stop.faceCamera) return frame.facing.clone();
+  const f = road.frame(stop.s);
+  const back = stop.facing === "forward" ? f.tangent.clone() : f.tangent.clone().negate();
+  const towardRoad = f.right.clone().multiplyScalar(-stop.side);
+  const a = Math.max(0, (stop.angle ?? 0.45) - 0.22);
+  return back.multiplyScalar(Math.cos(a)).addScaledVector(towardRoad, Math.sin(a)).normalize();
+}
+
+/**
  * Reading poses for a board of world size (width × height). The camera sits
  * square-on at the distance that makes the board fill `fill` of the view;
  * very tall boards (narrow screens) are read by tracking down their face.
@@ -92,16 +106,8 @@ export function readingPoses(stop: FlatStop, frame: BoardFrame, width: number, h
   d = THREE.MathUtils.clamp(d, 5, 70);
   const elevate = stop.elevate ?? 0.6;
   const offset = (stop.offset ?? 0) * width;
-  // View slightly obliquely, from further back along the road, so the board
-  // reads as an object standing in the street rather than a flat screen.
-  let viewDir = frame.normal.clone();
-  if (road && !narrow && !stop.pitch) {
-    const f = road.frame(stop.s);
-    const back = stop.facing === "forward" ? f.tangent.clone() : f.tangent.clone().negate();
-    const towardRoad = f.right.clone().multiplyScalar(-stop.side);
-    const a = Math.max(0, (stop.angle ?? 0.45) - 0.22);
-    viewDir = back.multiplyScalar(Math.cos(a)).addScaledVector(towardRoad, Math.sin(a)).normalize();
-  }
+  // View slightly obliquely (see readingDirection).
+  const viewDir = road && !narrow && !stop.pitch ? readingDirection(stop, frame, road) : frame.normal.clone();
   const pose = (target: THREE.Vector3, drift: number): CameraPose => {
     const p = target
       .clone()
