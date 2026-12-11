@@ -51,8 +51,8 @@ export function Innovation() {
           <div className={s.coreHead}>
             <SplitText as="h3" by="lines" lines={["Supporting", "builds."]} className={s.titleSm} />
             <p className={s.body} data-reveal="fade">
-              Real-time systems, full-stack platforms and a cross-platform mobile app. Projects built on an existing codebase
-              credit the original repository.
+              Real-time systems, full-stack platforms and a cross-platform mobile app. Group projects credit
+              the collaborators.
             </p>
           </div>
           <ul className={s.gallery}>
