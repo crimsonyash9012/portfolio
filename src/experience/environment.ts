@@ -1,9 +1,9 @@
 /**
- * Procedural daylight environment for image-based lighting: the same sky as
- * the visible dome (blue zenith, pale haze, clouds — see atmosphere.ts), a
- * soft HDR sun and a warm stone-coloured ground bounce. It is rendered once
- * into a PMREM, so glass and bronze pick up believable reflections and shaded
- * faces receive cool, directional sky light. No HDR files.
+ * Procedural night environment for image-based lighting: the same sky as the
+ * visible dome (navy night, moonlit clouds, city glow — see atmosphere.ts), a
+ * soft HDR moon and a dark, warm ground lit by the streets. It is rendered
+ * once into a PMREM, so glass and bronze catch the moon and shaded faces keep
+ * a faint cool sky light. No HDR files.
  */
 
 import * as THREE from "three";

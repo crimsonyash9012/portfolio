@@ -32,8 +32,8 @@ import b from "./Installation.module.scss";
 
 /**
  * Boards are short on purpose: what was done, in a line or two, in large
- * type that reads at a glance from the street. The full detail lives in
- * Quick View and on the project pages.
+ * type that reads at a glance from the street. The full detail lives on
+ * the project pages and in the resume.
  */
 
 /** Board chrome: a plate with the district code and its place in the journey, like an exhibition label. */

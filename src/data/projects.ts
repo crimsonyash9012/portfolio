@@ -179,7 +179,7 @@ export const supportingProjects: SupportingProject[] = [
     stack: ["React", "TypeScript", "Express", "Socket.IO", "PostgreSQL", "Prisma", "Judge0", "OpenAI"],
     repo: "https://github.com/crimsonyash9012/codetracer",
     live: "https://codetracer.up.railway.app/",
-    credit: { label: "Collaborated with tanishbajaj101", href: "https://github.com/tanishbajaj101/codetracer" },
+    credit: { label: "Collaborated with tanishbajaj101", href: "https://github.com/crimsonyash9012/codetracer" },
     image: {
       src: "/images/projects/codetracer-preview.webp",
       alt: "CodeTracer coding practice landing page",
@@ -196,7 +196,7 @@ export const supportingProjects: SupportingProject[] = [
     stack: ["Go", "React", "TypeScript", "PostgreSQL", "Redis", "WebSockets", "Docker Compose"],
     repo: "https://github.com/crimsonyash9012/playerstock",
     live: "https://playerstock.up.railway.app/login",
-    credit: { label: "Collaborated with tanishbajaj101", href: "https://github.com/tanishbajaj101/playerstock" },
+    credit: { label: "Collaborated with tanishbajaj101", href: "https://github.com/crimsonyash9012/playerstock" },
     image: {
       src: "/images/projects/stakestock-preview.webp",
       alt: "StakeStock landing page with example IPL player prices",

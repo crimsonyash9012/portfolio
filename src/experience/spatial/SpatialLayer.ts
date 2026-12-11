@@ -236,7 +236,10 @@ export class SpatialLayer {
     const key = `${cssW}x${cssH}@${it.scale}:${rects.map((r) => `${r.x},${r.y},${r.w},${r.h}`).join(";")}`;
     if (key === it.builtKey) return;
     it.builtKey = key;
-    it.board.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    it.board.traverse((o) => {
+      (o as THREE.Mesh).geometry?.dispose();
+      if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
+    });
     it.board.clear();
     // Window: the board's face, inset 1 CSS px so the HTML always covers its
     // anti-aliased edge, with concentric rounded corners.
@@ -311,7 +314,10 @@ export class SpatialLayer {
       this.scene.remove(it.obj);
       it.el.remove();
       it.el.style.cssText = "";
-      it.board.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+      it.board.traverse((o) => {
+      (o as THREE.Mesh).geometry?.dispose();
+      if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
+    });
       this.world.remove(it.board, it.window);
       it.window.geometry.dispose();
       it.window.material.dispose();

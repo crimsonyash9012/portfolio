@@ -1,14 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, IBM_Plex_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { SITE_URL, education, profile, profileLinks } from "@/data/profile";
 import { prefsBootScript } from "@/motion/journey-store";
 import "@/styles/globals.scss";
 
-// Satoshi (display) + Geist (text) + IBM Plex Mono (labels).
-const display = localFont({ src: "./fonts/Satoshi-Variable.woff2", variable: "--font-display", display: "swap", weight: "300 900" });
-const body = Geist({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", weight: ["400", "500", "600"] });
+// One family everywhere: Satoshi (variable, 300–900).
+const sans = localFont({ src: "./fonts/Satoshi-Variable.woff2", variable: "--font-sans", display: "swap", weight: "300 900" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -68,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       data-motion="on"
       data-view="journey"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      className={sans.variable}
       suppressHydrationWarning
     >
       <head>

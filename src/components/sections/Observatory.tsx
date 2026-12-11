@@ -8,7 +8,7 @@ import s from "./Sections.module.scss";
 
 export function Observatory() {
   return (
-    <section id="contact" className={s.chapter} aria-labelledby="contact-title" data-quick-chapter="8">
+    <section id="contact" className={s.chapter} aria-labelledby="contact-title" data-fallback-chapter="8">
       <Stop id="observatory" pin length={230} align="wide" valign="end" exit={false}>
         <div className={s.finale}>
           <div>

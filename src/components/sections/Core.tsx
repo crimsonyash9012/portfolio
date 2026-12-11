@@ -6,7 +6,7 @@ import s from "./Sections.module.scss";
 
 export function Core() {
   return (
-    <section id="skills" className={s.chapter} aria-labelledby="skills-title" data-quick-chapter="7">
+    <section id="skills" className={s.chapter} aria-labelledby="skills-title" data-fallback-chapter="7">
       <Stop id="core" length={250} align="wide">
         <div className={s.coreHead}>
           <div>

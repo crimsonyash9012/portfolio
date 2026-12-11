@@ -1,11 +1,11 @@
 /**
- * Daylight for a white model city: a warm, fairly low sun from the side that
- * casts the only shadows (its frustum follows the camera's focus so one shadow
- * map stays sharp wherever the visitor is), a cool blue sky / warm stone
- * hemisphere, and a weak cool fill so shaded faces keep their form. The warm
- * sun against cool sky light is what gives faces, roofs and shadows their
- * colour. Image-based light from the procedural sky (see environment.ts) adds
- * the rest, and drifting clouds dim the sun locally (atmosphere.ts).
+ * Moonlight for the night city: a cool, silvery moon that casts the only
+ * shadows (its frustum follows the camera's focus so one shadow map stays
+ * sharp wherever the visitor is), a deep-blue night sky over a ground warmed
+ * by the streetlights (hemisphere), and a faint warm fill from the city's
+ * glow so faces turned away from the moon keep their form. The real light of
+ * the night comes from emissive windows, lamps and the lit boards; image-based
+ * light from the night sky (environment.ts) adds moon glints on glass.
  */
 
 import * as THREE from "three";
@@ -13,21 +13,22 @@ import type { TierSettings } from "./core/quality";
 
 export class WorldLighting {
   readonly group = new THREE.Group();
-  private sun: THREE.DirectionalLight;
+  private moon: THREE.DirectionalLight;
   private offset: THREE.Vector3;
   private focus = new THREE.Vector3();
 
-  constructor(tier: TierSettings, sunDir: THREE.Vector3) {
+  constructor(tier: TierSettings, lightDir: THREE.Vector3) {
     // Without image-based light (low tier) the hemisphere carries the ambient alone.
-    const hemiIntensity = tier.tier === "low" ? 1.9 : 0.9;
-    this.group.add(new THREE.HemisphereLight(0xdae5f0, 0xeadbc4, hemiIntensity));
+    const hemiIntensity = tier.tier === "low" ? 1.3 : 0.85;
+    this.group.add(new THREE.HemisphereLight(0x4c5d8a, 0x5a4434, hemiIntensity));
     // Added first so it is the first directional light (cloud shadows rely on it).
-    this.sun = new THREE.DirectionalLight(0xffe6c6, 3.4);
-    this.offset = sunDir.clone().multiplyScalar(210);
-    this.sun.castShadow = tier.shadows;
+    this.moon = new THREE.DirectionalLight(0xaebfff, 0.62);
+    this.moon.name = "moon";
+    this.offset = lightDir.clone().multiplyScalar(210);
+    this.moon.castShadow = tier.shadows;
     if (tier.shadows) {
-      this.sun.shadow.mapSize.set(tier.shadowMapSize, tier.shadowMapSize);
-      const cam = this.sun.shadow.camera;
+      this.moon.shadow.mapSize.set(tier.shadowMapSize, tier.shadowMapSize);
+      const cam = this.moon.shadow.camera;
       const r = tier.tier === "low" ? 70 : 92;
       cam.left = -r;
       cam.right = r;
@@ -35,14 +36,15 @@ export class WorldLighting {
       cam.bottom = -r;
       cam.near = 10;
       cam.far = 520;
-      this.sun.shadow.bias = -0.00035;
-      this.sun.shadow.normalBias = 0.5;
-      this.sun.shadow.radius = 3;
-      this.sun.shadow.intensity = 0.86;
+      this.moon.shadow.bias = -0.00035;
+      this.moon.shadow.normalBias = 0.5;
+      this.moon.shadow.radius = 4;
+      this.moon.shadow.intensity = 0.7;
     }
-    this.group.add(this.sun, this.sun.target);
-    const fill = new THREE.DirectionalLight(0xcfdff0, 0.32);
-    fill.position.set(-sunDir.x * 100, 50, -sunDir.z * 100);
+    this.group.add(this.moon, this.moon.target);
+    // City glow: warm light from the streets, opposite the moon.
+    const fill = new THREE.DirectionalLight(0xffb27a, 0.22);
+    fill.position.set(-lightDir.x * 100, 30, -lightDir.z * 100);
     this.group.add(fill);
   }
 
@@ -56,7 +58,7 @@ export class WorldLighting {
     const step = 2;
     const fx = Math.round(this.focus.x / step) * step;
     const fz = Math.round(this.focus.z / step) * step;
-    this.sun.target.position.set(fx, 0, fz);
-    this.sun.position.set(fx + this.offset.x, this.offset.y, fz + this.offset.z);
+    this.moon.target.position.set(fx, 0, fz);
+    this.moon.position.set(fx + this.offset.x, this.offset.y, fz + this.offset.z);
   }
 }

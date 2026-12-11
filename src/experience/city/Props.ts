@@ -6,8 +6,10 @@
  *    with varied scale and rotation, static (no sway), each in a concrete
  *    planter with a low shrub mound and a soft contact shadow.
  *  - lighting: slim charcoal streetlights with a warm luminaire, pedestrian
- *    lanterns opposite them, bollards flanking every crossing and warm light
- *    pools on the paving. Baked into two merged meshes (metal + glow).
+ *    lanterns opposite them, bollards flanking every crossing, warm light
+ *    pools on the road and paving and a soft glow halo round every lamp (the
+ *    night city's street light). Baked into merged meshes (metal + glow) and
+ *    two instanced sets (pools, halos).
  *  - benches beside plaza planters.
  *  - district banners on bronze poles announcing each chapter.
  */
@@ -23,6 +25,7 @@ import {
   createBronzeMaterial,
   createContactShadowMaterial,
   createGlowMaterial,
+  createHaloMaterial,
   createLightPoolMaterial,
 } from "../materials/world-materials";
 import type { CityBuilder } from "./CityBuilder";
@@ -293,22 +296,30 @@ export function buildLighting(scene: THREE.Scene, road: Road, city: CityBuilder,
   const lanternMats: THREE.Matrix4[] = [];
   const bollardMats: THREE.Matrix4[] = [];
   const pools: { p: THREE.Vector3; r: number }[] = [];
+  const halos: { p: THREE.Vector3; size: number }[] = [];
   const place = (s: number, lateral: number, faceRoad: boolean) => {
     const f = road.frame(s);
     const p = f.point.clone().addScaledVector(f.right, lateral).setY(PAVE_Y);
     const dir = faceRoad ? f.right.clone().multiplyScalar(-Math.sign(lateral)) : f.tangent.clone();
     const q = new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(dir.x, dir.z));
-    return { p, mx: new THREE.Matrix4().compose(p, q, ONE) };
+    return { p, dir, mx: new THREE.Matrix4().compose(p, q, ONE) };
   };
   for (let s = 10; s < road.length; s += 24) {
     const side = Math.round(s / 24) % 2 ? 1 : -1;
     // Keep clear of installation zones, so no mast stands between a board and its viewer.
     const light = place(s, side * CURB_LINE, true);
-    if (!city.blocked(light.p.x, light.p.z, 1)) lightMats.push(light.mx);
+    if (!city.blocked(light.p.x, light.p.z, 1)) {
+      lightMats.push(light.mx);
+      // The luminaire hangs 1.2 m out over the road: its pool lands there.
+      const head = light.p.clone().addScaledVector(light.dir, 1.22);
+      halos.push({ p: head.clone().setY(PAVE_Y + 7.24), size: 1.5 });
+      pools.push({ p: light.p.clone().addScaledVector(light.dir, 2.2), r: 7.5 });
+    }
     const lantern = place(s, -side * CURB_LINE, true);
     if (!city.blocked(lantern.p.x, lantern.p.z, 1) && !SIDE_STREETS.some((st) => Math.abs(st - s) < 7)) {
       lanternMats.push(lantern.mx);
-      pools.push({ p: lantern.p, r: 2.8 });
+      pools.push({ p: lantern.p, r: 4.2 });
+      halos.push({ p: lantern.p.clone().setY(PAVE_Y + 3.66), size: 0.9 });
     }
   }
   for (const st of SIDE_STREETS) {
@@ -316,7 +327,8 @@ export function buildLighting(scene: THREE.Scene, road: Road, city: CityBuilder,
       for (const side of [-1, 1]) {
         const b = place(st + ds, side * (ROAD.width / 2 + 0.5), true);
         bollardMats.push(b.mx);
-        pools.push({ p: b.p, r: 1.1 });
+        pools.push({ p: b.p, r: 1.4 });
+        halos.push({ p: b.p.clone().setY(PAVE_Y + 0.72), size: 0.32 });
       }
     }
   }
@@ -350,11 +362,12 @@ export function buildLighting(scene: THREE.Scene, road: Road, city: CityBuilder,
   const metalMesh = new THREE.Mesh(metal, new THREE.MeshStandardMaterial({ color: 0x4b5155, metalness: 0.35, roughness: 0.5 }));
   metalMesh.castShadow = shadows;
   metalMesh.name = "street-lighting";
-  const glowMesh = new THREE.Mesh(glow, createGlowMaterial(2.1));
+  const glowMesh = new THREE.Mesh(glow, createGlowMaterial(3.4));
   const bronzeMesh = new THREE.Mesh(bronze, createBronzeMaterial());
   scene.add(metalMesh, glowMesh, bronzeMesh);
 
-  const poolMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), createLightPoolMaterial(0.22), pools.length);
+  // Pools sit just above the road (street lights) or the paving (lanterns).
+  const poolMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), createLightPoolMaterial(0.5), pools.length);
   const m = new THREE.Matrix4();
   pools.forEach(({ p, r }, i) => {
     m.compose(new THREE.Vector3(p.x, PAVE_Y + 0.015, p.z), new THREE.Quaternion(), new THREE.Vector3(r, 1, r));
@@ -363,6 +376,17 @@ export function buildLighting(scene: THREE.Scene, road: Road, city: CityBuilder,
   poolMesh.renderOrder = 2;
   poolMesh.frustumCulled = false;
   scene.add(poolMesh);
+
+  // Glow halos round every lamp head (instanced, camera-facing; size via scale).
+  const haloMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), createHaloMaterial(1, 0.75), halos.length);
+  halos.forEach(({ p, size }, i) => {
+    m.compose(p, new THREE.Quaternion(), new THREE.Vector3(size, size, size));
+    haloMesh.setMatrixAt(i, m);
+  });
+  haloMesh.renderOrder = 3;
+  haloMesh.frustumCulled = false;
+  haloMesh.name = "lamp-halos";
+  scene.add(haloMesh);
 }
 
 /** Benches beside some plaza planters: timber seat on two concrete blocks. */
@@ -400,11 +424,12 @@ function cssFont(name: string, fallback: string) {
 }
 
 async function bannerAtlas(list: Chapter[]) {
-  const mono = cssFont("--font-mono", "monospace");
-  const display = cssFont("--font-display", "sans-serif");
+  // The site's one family (Satoshi) for numbers, titles and captions alike.
+  const display = cssFont("--font-sans", "sans-serif");
+  const mono = display;
   try {
     await Promise.race([
-      Promise.all([document.fonts.load(`500 64px ${mono}`), document.fonts.load(`600 48px ${display}`)]),
+      Promise.all([document.fonts.load(`500 64px ${display}`), document.fonts.load(`600 48px ${display}`)]),
       new Promise((r) => setTimeout(r, 1500)),
     ]);
   } catch {

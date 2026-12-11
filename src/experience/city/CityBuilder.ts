@@ -6,6 +6,7 @@
  *   - occluders (AABBs) used to hide HTML installations behind buildings
  *   - footprints used to bake ground contact shadows
  *   - exclusion zones that keep plazas, installations and the camera clear
+ *   - the roofs of tall buildings, for the red aviation beacons at night
  */
 
 import * as THREE from "three";
@@ -21,6 +22,8 @@ export class CityBuilder {
   readonly occluders: Occluder[] = [];
   readonly footprints: P2[][] = [];
   readonly zones: Zone[] = [];
+  /** Roof centres of tall masses (aviation beacons). */
+  readonly tops: THREE.Vector3[] = [];
   private chunks = new Map<number, Assembly>();
   private plain = new Map<number, Assembly>();
 
@@ -63,6 +66,7 @@ export class CityBuilder {
     cx /= footprint.length;
     cz /= footprint.length;
     this.add(g, paint, { x: cx, z: cz }, opts.edges ?? true);
+    if (base + height > 34 && !opts.slope) this.tops.push(new THREE.Vector3(cx, base + height, cz));
     if (opts.occlude !== false && height > 2.5) {
       const min = new THREE.Vector3(Infinity, base, Infinity);
       const max = new THREE.Vector3(-Infinity, base + height, -Infinity);

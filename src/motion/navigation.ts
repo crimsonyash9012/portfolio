@@ -1,15 +1,15 @@
 /**
- * Navigation to chapter anchors (#about, #experience…) in either mode.
- * Explore City scrolls the journey track so the camera travels to the
- * installation; Quick View scrolls the conventional section into view.
+ * Navigation to chapter anchors (#about, #experience…).
+ * In the 3D city it scrolls the journey track so the camera travels to the
+ * installation; on the plain fallback page it scrolls the section into view.
  */
 
 import { chapters, stops } from "@/data/chapters";
 import { journey } from "./journey-store";
 import { getScrollController } from "./scroll-controller";
 
-/** Quick-view section that represents each chapter (for rail/nav jumps). */
-const QUICK_TARGET: Record<string, string> = {
+/** Fallback-page section that represents each chapter (for rail/nav jumps). */
+const FALLBACK_TARGET: Record<string, string> = {
   entrance: "arrival",
   campus: "about",
   corporate: "experience",
@@ -40,7 +40,7 @@ export function goToAnchor(id: string) {
     return true;
   }
   const chapter = chapters.find((c) => c.id === id);
-  const target = document.getElementById(chapter ? QUICK_TARGET[chapter.id] : id);
+  const target = document.getElementById(chapter ? FALLBACK_TARGET[chapter.id] : id);
   if (!target) return false;
   controller.scrollTo(target);
   if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");

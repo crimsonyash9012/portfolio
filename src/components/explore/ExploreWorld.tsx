@@ -62,18 +62,18 @@ export default function ExploreWorld() {
         onCut: () => {
           stage.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 360, easing: "ease-out" });
         },
-        onContextLost: () => setJourney({ view: "quick", notice: "The 3D view lost its graphics context, so Quick View is shown." }),
+        onContextLost: () => setJourney({ view: "fallback", notice: "The 3D view lost its graphics context, so a plain page is shown." }),
       });
     } catch (err) {
       console.error("[explore] WebGL renderer could not be created", err);
-      setJourney({ view: "quick", webgl: false, notice: "This browser could not start WebGL, so Quick View is shown." });
+      setJourney({ view: "fallback", webgl: false, notice: "This browser could not start WebGL, so a plain page is shown." });
       canvas.remove();
       return;
     }
     const w = world;
     w.build(containers).catch((err) => {
       console.error("[explore] world build failed", err);
-      setJourney({ view: "quick", notice: "The 3D city failed to load, so Quick View is shown." });
+      setJourney({ view: "fallback", notice: "The 3D city failed to load, so a plain page is shown." });
     });
 
     const tick = (_t: number, deltaMs: number) => w.frame(Math.min(deltaMs / 1000, 0.1));

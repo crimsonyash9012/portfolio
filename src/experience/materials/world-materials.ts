@@ -38,6 +38,21 @@ export const WORLD_COLORS = {
   charcoal: 0x30363a,
 };
 
+/**
+ * Blending for light added to the frame (pools, halos, glows): colour adds,
+ * alpha is left as it is. The canvas is transparent wherever an HTML board
+ * shows through (see SpatialLayer), so a glow that wrote alpha would turn
+ * that part of the board opaque and dark; this way it lights it instead.
+ */
+export const ADD_LIGHT = {
+  blending: THREE.CustomBlending,
+  blendEquation: THREE.AddEquation,
+  blendSrc: THREE.OneFactor,
+  blendDst: THREE.OneFactor,
+  blendSrcAlpha: THREE.ZeroFactor,
+  blendDstAlpha: THREE.OneFactor,
+} as const;
+
 // ---------------------------------------------------------------------------
 // Selective structural outlines: thin warm-grey lines that fade with distance.
 // ---------------------------------------------------------------------------
@@ -260,7 +275,7 @@ export function createLightPoolMaterial(strength = 0.5, color: THREE.ColorRepres
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    ...ADD_LIGHT,
     fog: true,
     uniforms: { ...THREE.UniformsLib.fog, uColor: { value: new THREE.Color(color) }, uStrength: { value: strength } },
     vertexShader: /* glsl */ `
@@ -292,6 +307,64 @@ export function createLightPoolMaterial(strength = 0.5, color: THREE.ColorRepres
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         // Additive light must fade into the haze, not tint towards it.
+        #ifdef USE_FOG
+          #ifdef FOG_EXP2
+            float ff = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+          #else
+            float ff = smoothstep(fogNear, fogFar, vFogDepth);
+          #endif
+          gl_FragColor.rgb *= 1.0 - ff;
+        #endif
+      }
+    `,
+  });
+}
+
+/**
+ * Glow halo around a light source: a camera-facing quad (instanced or not)
+ * with a soft radial falloff, added to the frame. It stands in for bloom
+ * without a post-processing pass, and fades into the night haze.
+ * `size` is the quad's world half-width (times an instance's scale).
+ */
+export function createHaloMaterial(size = 1, strength = 0.6, color: THREE.ColorRepresentation = PALETTE.warm) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    ...ADD_LIGHT,
+    fog: true,
+    uniforms: { ...THREE.UniformsLib.fog, uColor: { value: new THREE.Color(color) }, uStrength: { value: strength }, uSize: { value: size } },
+    vertexShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_vertex>
+      uniform float uSize;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec4 centre = vec4(0.0, 0.0, 0.0, 1.0);
+        float scale = 1.0;
+        #ifdef USE_INSTANCING
+          centre = instanceMatrix * centre;
+          scale = length(instanceMatrix[0].xyz);
+        #endif
+        vec4 mvPosition = viewMatrix * modelMatrix * centre;
+        mvPosition.xy += position.xy * 2.0 * uSize * scale;
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_fragment>
+      uniform vec3 uColor;
+      uniform float uStrength;
+      varying vec2 vUv;
+      void main() {
+        float r = length(vUv * 2.0 - 1.0);
+        // Bright core and a long soft tail.
+        float a = (exp(-r * r * 26.0) * 0.9 + pow(max(1.0 - r, 0.0), 2.6) * 0.32) * uStrength;
+        gl_FragColor = vec4(uColor * a, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
         #ifdef USE_FOG
           #ifdef FOG_EXP2
             float ff = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);

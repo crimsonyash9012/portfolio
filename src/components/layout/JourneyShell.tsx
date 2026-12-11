@@ -6,7 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollController, setScrollController } from "@/motion/scroll-controller";
 import { goToAnchor } from "@/motion/navigation";
 import { initReveals } from "@/motion/text-reveal";
-import { STORAGE_KEY, journey, setJourney, subscribe, type MotionPref, type ViewMode } from "@/motion/journey-store";
+import { journey, setJourney, subscribe, type MotionPref } from "@/motion/journey-store";
+import { initMusic } from "@/audio/music";
 import { useJourney } from "@/hooks/useJourney";
 import { Masthead } from "@/components/navigation/Masthead";
 import { JourneyHud } from "@/components/navigation/JourneyHud";
@@ -16,9 +17,10 @@ import styles from "./JourneyShell.module.scss";
 const ExploreWorld = dynamic(() => import("@/components/explore/ExploreWorld"), { ssr: false });
 
 /**
- * Client shell. Explore City renders the persistent 3D world with the
- * portfolio installed inside it; Quick View renders the conventional,
- * server-rendered sections. Only one is in the accessibility tree at a time.
+ * Client shell. The persistent 3D city carries the portfolio as
+ * installations. The server-rendered sections stay in the document (for
+ * crawlers) and are shown only as a plain fallback when the city cannot run.
+ * Only one is in the accessibility tree at a time.
  */
 export function JourneyShell({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null);
@@ -28,19 +30,19 @@ export function JourneyShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     const motion = (root.dataset.motion as MotionPref) ?? "on";
-    const startView = (root.dataset.view as ViewMode) === "quick" ? "quick" : "explore";
     const webgl = typeof window.WebGL2RenderingContext !== "undefined";
     setJourney({
       motion,
-      view: webgl ? startView : "quick",
+      view: webgl ? "explore" : "fallback",
       webgl,
-      notice: webgl ? null : "This browser does not support WebGL 2, so Quick View is shown.",
+      notice: webgl ? null : "This browser does not support WebGL 2, so the 3D city cannot be shown.",
     });
+    const stopMusic = initMusic();
 
     const controller = new ScrollController();
     setScrollController(controller);
     void controller.init(motion === "on");
-    controller.setQuickSections([...document.querySelectorAll<HTMLElement>("[data-quick-chapter]")]);
+    controller.setFallbackSections([...document.querySelectorAll<HTMLElement>("[data-fallback-chapter]")]);
 
     let revert = initReveals(mainRef.current!, { motion: motion === "on" });
     let lastMotion = motion;
@@ -63,10 +65,9 @@ export function JourneyShell({ children }: { children: ReactNode }) {
       }
     });
 
+    // Motion follows the system "reduce motion" setting.
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMq = () => {
-      if (!localStorage.getItem(STORAGE_KEY)) setJourney({ motion: mq.matches ? "off" : "on" });
-    };
+    const onMq = () => setJourney({ motion: mq.matches ? "off" : "on" });
     mq.addEventListener("change", onMq);
 
     // In-page anchors travel through the scroll controller (camera in Explore).
@@ -95,6 +96,7 @@ export function JourneyShell({ children }: { children: ReactNode }) {
 
     return () => {
       unsubscribe();
+      stopMusic();
       revert();
       window.clearTimeout(deepLink);
       mq.removeEventListener("change", onMq);

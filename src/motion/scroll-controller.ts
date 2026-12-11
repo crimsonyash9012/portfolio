@@ -7,8 +7,8 @@
  *  - Explore City: the document holds an invisible track of spacer elements,
  *    one per installation (`data-track-stop`, `data-hold` = reading fraction).
  *    Scroll → stopFloat drives the camera; nothing visible scrolls.
- *  - Quick View: ordinary sections; the active chapter follows the section
- *    in view (`data-quick-chapter`).
+ *  - Fallback page (no 3D): ordinary sections; the active chapter follows
+ *    the section in view (`data-fallback-chapter`).
  */
 
 import gsap from "gsap";
@@ -24,7 +24,7 @@ export class ScrollController {
   private loco: LocomotiveScroll | null = null;
   private metrics: StopMetric[] = [];
   private trackEls: HTMLElement[] = [];
-  private quickEls: HTMLElement[] = [];
+  private fallbackEls: HTMLElement[] = [];
   private lastScroll = -1;
   private destroyed = false;
   private readonly onRefresh = () => this.measure();
@@ -45,9 +45,9 @@ export class ScrollController {
     ScrollTrigger.refresh();
   }
 
-  /** Quick mode: sections whose visibility sets the active chapter. */
-  setQuickSections(els: HTMLElement[]) {
-    this.quickEls = els;
+  /** Fallback page: sections whose visibility sets the active chapter. */
+  setFallbackSections(els: HTMLElement[]) {
+    this.fallbackEls = els;
   }
 
   async enableSmooth() {
@@ -122,11 +122,11 @@ export class ScrollController {
       journey.stopFloat = scrollToStopFloat(scroll, this.metrics, journey.limit);
       activeStop = activeStopFor(journey.stopFloat, journey.holdEnds, stops.length);
       chapterIndex = stops[activeStop]?.chapterIndex ?? 0;
-    } else if (this.quickEls.length) {
+    } else if (this.fallbackEls.length) {
       const line = window.innerHeight * 0.4;
       chapterIndex = 0;
-      for (const el of this.quickEls) {
-        if (el.getBoundingClientRect().top <= line) chapterIndex = Number(el.dataset.quickChapter ?? 0);
+      for (const el of this.fallbackEls) {
+        if (el.getBoundingClientRect().top <= line) chapterIndex = Number(el.dataset.fallbackChapter ?? 0);
       }
     }
     if (activeStop !== journey.activeStop || chapterIndex !== journey.chapterIndex) {

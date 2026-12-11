@@ -1,6 +1,9 @@
 # The Engineer's World — Yash Kumar Gola
 
-A portfolio that exists **inside** a procedurally generated white architectural city.
+A portfolio that exists **inside** a procedurally generated architectural city
+at night: moonlight, stars and drifting clouds, lit windows, streetlights,
+traffic and red beacons on the tallest roofs, with every section standing
+beside the road as a lit billboard.
 Scrolling drives a camera down one continuous road; each part of the portfolio
 is a physical installation standing beside that road. Installations appear in
 the distance, are read in place, then pass behind the visitor.
@@ -14,17 +17,38 @@ npm run verify       # typecheck + lint + unit tests + production build
 No 3D models, textures or paid assets are needed. Everything is generated in
 code from a fresh install.
 
-## Two modes
+## The city and its fallback
 
-| Mode | What it is |
-| --- | --- |
-| **Explore City** (default) | Persistent WebGL city; content is real HTML placed in world space with `CSS3DRenderer`. |
-| **Quick View** | The conventional, server-rendered layout (dark theme). Used for the toggle, no-WebGL browsers and crawlers. |
+The site is the 3D city: a persistent WebGL scene whose content is real HTML
+placed in world space with `CSS3DRenderer`. There is no view toggle.
 
-Only one mode is in the accessibility tree at a time. The toggle sits in the
-masthead, and the choice persists in `localStorage` (`ykg:prefs:v2`). If WebGL
-is unavailable or fails, a visible notice explains the switch to Quick View;
-there is no silent fallback.
+The same content is also server-rendered as plain sections
+(`src/components/sections/`). They are hidden while the city runs and serve
+crawlers, and they are shown only when the city cannot run (no WebGL 2, a lost
+graphics context, or a failed load), with a visible notice explaining why.
+Motion follows the system "reduce motion" setting.
+
+## Type
+
+One family everywhere: **Satoshi** (`src/app/fonts/Satoshi-Variable.woff2`,
+exposed as `--font-sans` and `$font` in SCSS). Titles, body text, labels, the
+canvas-drawn district banners and the extruded 3D name
+(`public/fonts/satoshi-title.json`, from `scripts/build-title-font.mjs`) all
+use it.
+
+## Music
+
+A looping lo-fi track (`public/audio/lofi.mp3`) plays softly in the
+background and is **on by default**. It tries to start as soon as the page
+loads; browsers that block autoplay start it at the visitor's first click, tap
+or key press instead, fading in. The **Music** button in the masthead shows
+"on" until the visitor turns it off, and the choice is kept in `localStorage`
+(`ykg:prefs:v3`). It pauses while the tab is hidden.
+
+To serve the file from object storage instead (for example a Cloudflare R2
+bucket with public access), upload `lofi.mp3` there and set
+`NEXT_PUBLIC_MUSIC_URL` to its public URL in the deployment's environment
+variables, then rebuild. Plain playback needs no CORS rules.
 
 ## How it works
 
@@ -42,16 +66,21 @@ src/experience/city/        ← procedural architecture
                               Atlas lab, archive, pavilions, computing centre, terrace
   sculptures.ts               knowledge-graph space frame, bar-chart monoliths, terrace
                               paving and lanterns (merged per material)
-  Streets.ts                  road, pavements, curbs, side streets, ground + baked AO, sky/fog
-  Props.ts                    blossom trees in planters, streetlights, lanterns, bollards,
-                              benches, district banners (instanced)
+  Streets.ts                  road, pavements, curbs, side streets, ground + baked AO
+  Props.ts                    blossom trees in planters, streetlights, lanterns, bollards
+                              (glow halos, light pools), benches, district banners
+  Traffic.ts                  night traffic both ways: bodies, head/tail lights, glows
+  Beacons.ts                  red aviation beacons on the tallest roofs
+src/experience/atmosphere.ts  night sky: moon, stars, moonlit clouds, city glow, cloud shadows
+src/experience/WorldLighting.ts  moonlight (shadows), night sky + street-glow ambient
 src/experience/spatial/
   frames.ts                   board transforms, reading poses (auto-framed per viewport),
                               road waypoints between installations
   SpatialLayer.ts             CSS3D layer: HTML boards at fixed world transforms, physical
                               WebGL boards/posts behind them, occlusion + distance fade
   structures.ts               installation frames by section: bevelled rounded frame, bronze
-                              ledge, supports, pedestal with LED line, light pool, contact shadow
+                              ledge, supports, pedestal with LED line, light pool, contact
+                              shadow; billboard lamps and a warm backlight glow at night
 src/experience/SceneManager.ts   renderer, staged build, single frame loop
 src/experience/CameraController.ts  spline camera, damping, parallax, reduced-motion cuts
 src/components/explore/      ExploreWorld (canvas, CSS3D layer, invisible scroll track,
@@ -78,8 +107,8 @@ the screen are read by tracking the camera down their face.
 ## Updating content
 
 Content lives in `src/data/` (profile, experience, projects, skills). Each
-board's layout is in `src/components/explore/Installation.tsx`, and the Quick
-View sections are in `src/components/sections/`.
+board's layout is in `src/components/explore/Installation.tsx`, and the plain
+fallback sections are in `src/components/sections/`.
 
 To move or add an installation, edit `src/data/chapters.ts`:
 

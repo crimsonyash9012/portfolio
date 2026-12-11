@@ -1,7 +1,12 @@
 /**
- * Converts Space Grotesk (SIL OFL 1.1, scripts/fonts/OFL.txt) into a small
- * Three.js typeface JSON used for the extruded 3D titles in the world.
- * Only the glyphs needed for titles are kept (~15 KB).
+ * Converts Satoshi Bold, the site's one type family (ITF Free Font License,
+ * see src/app/fonts/README.md), into a small Three.js typeface JSON used for
+ * the extruded 3D name in the world. Only the glyphs needed for titles are
+ * kept (~15 KB).
+ *
+ * scripts/fonts/Satoshi-Bold.ttf is the wght=700 instance of
+ * src/app/fonts/Satoshi-Variable.woff2, made with fontTools
+ * (varLib.instancer, saved as plain TrueType).
  *
  *   node scripts/build-title-font.mjs
  *
@@ -12,7 +17,7 @@ import { join } from "node:path";
 import opentype from "opentype.js";
 
 const root = join(import.meta.dirname, "..");
-const buffer = readFileSync(join(root, "scripts/fonts/SpaceGrotesk-Medium.ttf"));
+const buffer = readFileSync(join(root, "scripts/fonts/Satoshi-Bold.ttf"));
 const font = opentype.parse(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength));
 const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.'&-/ ";
 const round = Math.round;
@@ -57,7 +62,7 @@ for (const ch of chars) {
 
 const json = {
   glyphs,
-  familyName: "Space Grotesk",
+  familyName: "Satoshi",
   ascender: round(font.ascender * scale),
   descender: round(font.descender * scale),
   underlinePosition: font.tables.post.underlinePosition,
@@ -66,5 +71,5 @@ const json = {
   resolution: 1000,
   original_font_information: font.tables.name,
 };
-writeFileSync(join(root, "public/fonts/space-grotesk-title.json"), JSON.stringify(json));
-console.log(`wrote public/fonts/space-grotesk-title.json (${Object.keys(glyphs).length} glyphs)`);
+writeFileSync(join(root, "public/fonts/satoshi-title.json"), JSON.stringify(json));
+console.log(`wrote public/fonts/satoshi-title.json (${Object.keys(glyphs).length} glyphs)`);

@@ -10,6 +10,9 @@
  *    trimmed so it never reaches into the carriageway (the entrance board
  *    stands on two stone piers with their own footings instead)
  *  - a warm light pool on the paving and a soft contact shadow
+ *  - at night, lit like a billboard: a row of lamps on arms above the frame
+ *    with glowing heads and halos, a warm backlight glow spilling round the
+ *    frame into the dark, and a frame that catches the lamps' light
  *
  * Only the board's world size feeds the camera; nothing here moves it.
  */
@@ -17,7 +20,16 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { FlatStop } from "@/data/chapters";
-import { PALETTE, createBronzeMaterial, createContactShadowMaterial, createGlowMaterial, createLightPoolMaterial } from "../materials/world-materials";
+import {
+  ADD_LIGHT,
+  PALETTE,
+  createBronzeMaterial,
+  createCharcoalMetalMaterial,
+  createContactShadowMaterial,
+  createGlowMaterial,
+  createHaloMaterial,
+  createLightPoolMaterial,
+} from "../materials/world-materials";
 import { ROAD, type Road } from "../layout";
 import type { BoardFrame } from "./frames";
 
@@ -37,17 +49,89 @@ export type StructureMaterials = {
   glow: THREE.MeshBasicMaterial;
   shadow: THREE.ShaderMaterial;
   pool: THREE.ShaderMaterial;
+  lamp: THREE.MeshStandardMaterial;
+  lampGlow: THREE.MeshBasicMaterial;
+  lampHalo: THREE.ShaderMaterial;
+  backlight: THREE.ShaderMaterial;
 };
+
+/** Billboard light colour: a warm white, so the boards read as lit at night. */
+const BILLBOARD_LIGHT = 0xffe2b8;
 
 export function createStructureMaterials(): StructureMaterials {
   return {
-    frame: new THREE.MeshStandardMaterial({ color: 0xf4f2ed, roughness: 0.62 }),
+    // The frame catches the billboard lamps' light: a faint warm glow.
+    frame: new THREE.MeshStandardMaterial({ color: 0xf4f2ed, roughness: 0.62, emissive: 0xb39572, emissiveIntensity: 0.5 }),
     stone: new THREE.MeshStandardMaterial({ color: PALETTE.concrete, roughness: 0.88 }),
     bronze: createBronzeMaterial(),
-    glow: createGlowMaterial(2.0),
+    glow: createGlowMaterial(3.0),
     shadow: createContactShadowMaterial(0.34),
-    pool: createLightPoolMaterial(0.2),
+    pool: createLightPoolMaterial(0.55, BILLBOARD_LIGHT),
+    lamp: createCharcoalMetalMaterial(),
+    lampGlow: createGlowMaterial(4.0),
+    lampHalo: createHaloMaterial(1, 0.8, BILLBOARD_LIGHT),
+    backlight: createBacklightMaterial(),
   };
+}
+
+/**
+ * Warm light spilling round a lit board into the night: a quad behind the
+ * frame whose glow falls off with distance (metres) from the frame's rounded
+ * rectangle. Per-vertex `aOuter` / `aInner` carry the quad's and the frame's
+ * half sizes, so every board shares one merged mesh.
+ */
+function createBacklightMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    ...ADD_LIGHT,
+    fog: true,
+    uniforms: { ...THREE.UniformsLib.fog, uColor: { value: new THREE.Color(BILLBOARD_LIGHT) }, uStrength: { value: 0.3 } },
+    vertexShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_vertex>
+      attribute vec2 aOuter;
+      attribute vec2 aInner;
+      varying vec2 vP;
+      varying vec2 vInner;
+      varying float vSpread;
+      void main() {
+        vP = (uv * 2.0 - 1.0) * aOuter;
+        vInner = aInner;
+        vSpread = aOuter.x - aInner.x;
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <fog_pars_fragment>
+      uniform vec3 uColor;
+      uniform float uStrength;
+      varying vec2 vP;
+      varying vec2 vInner;
+      varying float vSpread;
+      void main() {
+        vec2 q = abs(vP) - vInner;
+        float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+        // Falls to exactly zero before the quad's edge: no visible box.
+        float edge = 1.0 - smoothstep(vSpread * 0.35, vSpread * 0.95, d);
+        float a = (exp(-max(d, 0.0) * 2.2) * 0.75 + exp(-max(d, 0.0) * 7.0) * 0.6) * smoothstep(-0.2, 0.05, d) * edge;
+        gl_FragColor = vec4(uColor * a * uStrength, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #ifdef USE_FOG
+          #ifdef FOG_EXP2
+            float ff = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+          #else
+            float ff = smoothstep(fogNear, fogFar, vFogDepth);
+          #endif
+          gl_FragColor.rgb *= 1.0 - ff;
+        #endif
+      }
+    `,
+  });
 }
 
 export function disposeStructureMaterials(m: StructureMaterials) {
@@ -138,6 +222,7 @@ export function buildStructure(
 
   // Corner radii concentric with the HTML board's rounded corners.
   const rr = BOARD_RADIUS_PX * scale;
+  const halos: THREE.Vector3[] = [];
   for (const r of rects) {
     const w = r.w * scale;
     const h = r.h * scale;
@@ -162,6 +247,30 @@ export function buildStructure(
     add(lip, mats.frame, local(lx, ly, 0), q);
     // Slim bronze ledge centred beneath the face.
     add(new THREE.BoxGeometry(Math.min(w * 0.36, 3.4), 0.03, 0.05), mats.bronze, local(lx, ly - h / 2 - FRAME_MARGIN * 0.52, -0.005), q);
+
+    // Billboard lighting. A warm glow behind the frame spills into the night.
+    const spread = 1.8;
+    const inner = new THREE.Vector2(w / 2 + FRAME_MARGIN, h / 2 + FRAME_MARGIN);
+    const outer = inner.clone().addScalar(spread);
+    const back = new THREE.PlaneGeometry(outer.x * 2, outer.y * 2);
+    const count = back.getAttribute("position").count;
+    back.setAttribute("aOuter", new THREE.Float32BufferAttribute(Array.from({ length: count }, () => [outer.x, outer.y]).flat(), 2));
+    back.setAttribute("aInner", new THREE.Float32BufferAttribute(Array.from({ length: count }, () => [inner.x, inner.y]).flat(), 2));
+    back.deleteAttribute("normal");
+    add(back, mats.backlight, local(lx, ly, -(DEPTH + BEVEL * 2) - 0.08), q);
+    // A row of lamps on arms above the frame, leaning out over the face.
+    const lampCount = Math.max(2, Math.round(w / 2.4));
+    const top = ly + h / 2 + FRAME_MARGIN;
+    for (let i = 0; i < lampCount; i++) {
+      const x = lx + (((i + 0.5) / lampCount) * 2 - 1) * (w / 2) * 0.96;
+      add(new THREE.BoxGeometry(0.05, 0.36, 0.05), mats.lamp, local(x, top + 0.16, -DEPTH / 2 - 0.05), q);
+      add(new THREE.BoxGeometry(0.04, 0.04, 1.0), mats.lamp, local(x, top + 0.33, 0.28), q);
+      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.5);
+      const headQ = q.clone().multiply(tilt);
+      add(new THREE.BoxGeometry(0.42, 0.09, 0.2), mats.lamp, local(x, top + 0.3, 0.8), headQ);
+      add(new THREE.BoxGeometry(0.36, 0.012, 0.15), mats.lampGlow, local(x, top + 0.3, 0.8).add(new THREE.Vector3(0, -0.05, 0).applyQuaternion(headQ)), headQ);
+      halos.push(local(x, top + 0.22, 0.86));
+    }
 
     // Supports from the frame's lower edge down to the pedestal.
     const { posts, tie } = supportsFor(stop, w);
@@ -189,14 +298,24 @@ export function buildStructure(
   }
 
   if (!elevated && !piers) pedestal(add, frame, width, yaw, mats, road);
+  const additive = new Set<THREE.Material>([mats.pool, mats.shadow, mats.glow, mats.lampGlow, mats.backlight]);
   for (const [m, list] of parts) {
     const mesh = new THREE.Mesh(mergeGeometries(list, false)!, m);
     list.forEach((g) => g.dispose());
-    mesh.castShadow = m === mats.frame || m === mats.stone;
-    mesh.receiveShadow = m !== mats.pool && m !== mats.shadow && m !== mats.glow;
+    mesh.castShadow = m === mats.frame || m === mats.stone || m === mats.lamp;
+    mesh.receiveShadow = !additive.has(m);
     if (m === mats.shadow) mesh.renderOrder = 1;
     if (m === mats.pool) mesh.renderOrder = 2;
+    if (m === mats.backlight) mesh.renderOrder = 3;
     group.add(mesh);
+  }
+  // Glow round each lamp head (camera-facing, instanced).
+  if (halos.length) {
+    const haloMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mats.lampHalo, halos.length);
+    const m4 = new THREE.Matrix4();
+    halos.forEach((p, i) => haloMesh.setMatrixAt(i, m4.compose(p, new THREE.Quaternion(), new THREE.Vector3(0.55, 0.55, 0.55))));
+    haloMesh.renderOrder = 3;
+    group.add(haloMesh);
   }
 }
 
@@ -227,7 +346,8 @@ function pedestal(add: Add, frame: BoardFrame, width: number, yaw: THREE.Quatern
   // Bronze inlay on the pedestal face and a warm LED line along its top edge.
   add(new THREE.BoxGeometry(len - 2.2, 0.022, 0.012), mats.bronze, c.clone().setY(0.42).addScaledVector(fwd, 1.1 + 0.006), yaw);
   add(new THREE.BoxGeometry(len - 1.3, 0.022, 0.028), mats.glow, c.clone().setY(PLINTH_TOP + 0.011).addScaledVector(fwd, 1.1 - 0.03), yaw);
-  // Warm pool on the paving in front, and a soft contact shadow around the base.
-  add(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), mats.pool, c.clone().setY(0.2).addScaledVector(fwd, 2.4), yaw, new THREE.Vector3(len / 2 + 0.8, 1, 2.6));
+  // Warm pool on the paving in front (the billboard's light), and a soft
+  // contact shadow around the base.
+  add(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), mats.pool, c.clone().setY(0.2).addScaledVector(fwd, 2.8), yaw, new THREE.Vector3(len / 2 + 1.6, 1, 4.2));
   add(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mats.shadow, c.clone().setY(0.19), yaw, new THREE.Vector3(len + 1.4, 1, 4.4));
 }

@@ -6,7 +6,7 @@ import s from "./Sections.module.scss";
 
 export function Arrival() {
   return (
-    <section id="arrival" className={s.chapter} aria-labelledby="hero-title" data-quick-chapter="0">
+    <section id="arrival" className={s.chapter} aria-labelledby="hero-title" data-fallback-chapter="0">
       <Stop id="arrival" pin length={240} align="left" valign="end">
         <div className={s.hero}>
           <div className={s.heroMeta} aria-hidden="true">

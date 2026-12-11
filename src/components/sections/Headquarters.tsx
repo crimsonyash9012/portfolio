@@ -8,7 +8,7 @@ import s from "./Sections.module.scss";
 
 export function Headquarters() {
   return (
-    <section id="experience" className={s.chapter} aria-labelledby="experience-title" data-quick-chapter="2">
+    <section id="experience" className={s.chapter} aria-labelledby="experience-title" data-fallback-chapter="2">
       {/* Stop A — arrival at the headquarters */}
       <Stop id="hq-intro" pin length={170} align="left">
         <div className={s.block}>

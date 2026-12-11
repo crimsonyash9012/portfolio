@@ -8,7 +8,7 @@ import s from "./Sections.module.scss";
 export function Innovation() {
   const [atlas, rag] = featuredProjects;
   return (
-    <section id="projects" className={s.chapter} aria-labelledby="projects-title" data-quick-chapter="4">
+    <section id="projects" className={s.chapter} aria-labelledby="projects-title" data-fallback-chapter="4">
       <Stop id="district" pin length={150} align="left" valign="end">
         <div className={s.block}>
           <p className={s.eyebrow} data-reveal="track">

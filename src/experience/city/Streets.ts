@@ -16,6 +16,7 @@ import {
   createPavementMaterial,
   createRoadMaterial,
   createGlowMaterial,
+  ADD_LIGHT,
   PALETTE,
 } from "../materials/world-materials";
 import type { WorldUniforms } from "../core/uniforms";
@@ -119,7 +120,7 @@ function createSpillMaterial(strength: number) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    ...ADD_LIGHT,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
@@ -212,7 +213,7 @@ export function buildStreets(scene: THREE.Scene, road: Road) {
   add(merge(paveParts), paveMat);
   const curbs = add(merge(curbParts), curbMat);
   curbs.castShadow = false;
-  const glow = add(merge(glowParts), createGlowMaterial(1.7), false);
+  const glow = add(merge(glowParts), createGlowMaterial(1.2), false);
   glow.name = "curb-light";
   const spill = add(merge(spillParts), createSpillMaterial(0.32), false);
   spill.renderOrder = 2;

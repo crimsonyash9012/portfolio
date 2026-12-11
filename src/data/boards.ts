@@ -1,7 +1,7 @@
 /**
  * Short copy for the boards in the 3D city: what was done, in a line or two.
  * Every fact here comes from the full data (profile.ts, experience.ts,
- * projects.ts); Quick View and the project pages still show the detail.
+ * projects.ts); the project pages and the resume carry the detail.
  */
 
 export const heroBoard = {
@@ -77,7 +77,7 @@ export const supportingSummary: Record<string, string> = {
   "smart-trip-planner": "A Flutter app that plans trips with LLaMA 3.3 70B and Google Places, and works offline.",
 };
 
-/** Skills, shortened for the board (Quick View lists everything). */
+/** Skills, shortened for the board (the resume lists everything). */
 export const skillsBoard: Record<string, string[]> = {
   languages: ["Python", "TypeScript", "JavaScript", "SQL", "Java", "C++"],
   backend: ["FastAPI", "Node.js", "Fastify", "REST", "WebSockets", "Celery", "SQLAlchemy"],

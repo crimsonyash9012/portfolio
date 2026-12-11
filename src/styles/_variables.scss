@@ -4,7 +4,7 @@
 // matching CSS custom properties exposed in globals.scss.
 // ---------------------------------------------------------------------------
 
-// Palette. Raw values (dark "Quick View" defaults) are exposed as CSS custom
+// Palette. Raw values (dark fallback-page defaults) are exposed as CSS custom
 // properties in globals.scss; components consume the var() tokens below, so
 // the light architectural theme of Explore mode is a single variable swap.
 $raw-bg: #101619;
@@ -33,7 +33,10 @@ $color-line: var(--c-line, #{$raw-line});
 $color-line-strong: var(--c-line-strong, #{$raw-line-strong});
 $color-scrim: rgba(16, 22, 25, 0.78);
 
-// Explore-mode world palette (white architectural model).
+// The night city behind the UI (stage background before the canvas fades in).
+$night-sky: #0b1019;
+
+// Explore-mode world palette (white architectural model; used by the boards).
 $world-surface: #f4f4f0;
 $world-surface-2: #e5e6e3;
 $world-recess: #cdd0d0;
@@ -44,10 +47,9 @@ $world-sky: #e7e9e8;
 $world-ink: #161b1d;
 $world-ink-2: #535c61;
 
-// Type families are injected by next/font as CSS variables.
-$font-display: var(--font-display), "Satoshi", system-ui, sans-serif;
-$font-body: var(--font-body), "Geist", system-ui, sans-serif;
-$font-mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+// One type family for the whole site (titles, text, labels, the 3D world):
+// Satoshi, injected by next/font as --font-sans.
+$font: var(--font-sans), "Satoshi", system-ui, sans-serif;
 
 // Type scale.
 $fs-hero: clamp(3.4rem, 10vw, 10rem);

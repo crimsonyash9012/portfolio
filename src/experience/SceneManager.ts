@@ -21,6 +21,8 @@ import { planCity } from "./city/CityPlanner";
 import { buildLandmarks, type Animated } from "./city/Landmarks";
 import { buildGround, buildStreets } from "./city/Streets";
 import { buildBanners, buildBenches, buildLighting, buildTrees } from "./city/Props";
+import { buildTraffic } from "./city/Traffic";
+import { buildBeacons } from "./city/Beacons";
 import { createBuildingMaterial } from "./materials/building-material";
 import { createEdgeMaterial } from "./materials/world-materials";
 import { createSkyEnvironment } from "./environment";
@@ -73,8 +75,8 @@ export class SceneManager {
     // front of a board correctly hide it.
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: this.tier.antialias, powerPreference: "high-performance", stencil: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    // Neutral (Khronos PBR) tone mapping keeps the ivory palette true while
-    // rolling off highlights, so sunlit white never clips.
+    // Neutral (Khronos PBR) tone mapping keeps colours true while rolling off
+    // highlights, so lamps, lit windows and the boards' light never clip.
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1;
     this.renderer.shadowMap.enabled = this.tier.shadows;
@@ -87,18 +89,19 @@ export class SceneManager {
       this.resize();
     });
     this.arch = createBuildingMaterial(this.u, "merged");
-    this.edges = createEdgeMaterial(this.u, { opacity: 0.4, far: 230 });
-    this.lighting = new WorldLighting(this.tier, this.u.uSunDir.value);
+    // Night: faint dark outlines, so edges read without glowing.
+    this.edges = createEdgeMaterial(this.u, { color: 0x0b0f18, opacity: 0.32, far: 230 });
+    this.lighting = new WorldLighting(this.tier, this.u.uLightDir.value);
     this.scene.add(this.lighting.group);
-    // Atmospheric haze: distant blocks dissolve into the pale horizon.
-    this.scene.fog = new THREE.FogExp2(ATMOSPHERE.haze, 0.0027);
+    // Night haze: distant blocks dissolve into the dark horizon glow.
+    this.scene.fog = new THREE.FogExp2(ATMOSPHERE.haze, 0.0029);
     // One small GPU-rendered cloud field feeds the sky, the environment and cloud shadows.
     this.cloudTarget = createCloudMap(this.renderer);
     this.scene.add(createSky(this.u, this.cloudTarget.texture));
     if (this.tier.tier !== "low") {
       this.envTarget = createSkyEnvironment(this.renderer, this.u, this.cloudTarget.texture);
       this.scene.environment = this.envTarget.texture;
-      this.scene.environmentIntensity = 0.55;
+      this.scene.environmentIntensity = 0.6;
     }
     this.cameraCtl = new CameraController(this.camera);
     this.cameraCtl.onCut = () => this.callbacks.onCut?.();
@@ -164,6 +167,10 @@ export class SceneManager {
           const planters = buildTrees(this.scene, road, city, this.landmarkTrees, this.tier.trees, this.tier.shadows);
           buildLighting(this.scene, road, city, this.tier.shadows);
           buildBenches(this.scene, planters);
+          // Night life: traffic on the road and beacons on the tallest roofs.
+          for (const a of [buildTraffic(this.scene, road, this.tier.vehicles, this.tier.shadows), buildBeacons(this.scene, city.tops)]) {
+            if (a) this.animated.push(a);
+          }
         },
       },
       // Compile every shader up front so the first frames of the journey never hitch.

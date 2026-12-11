@@ -6,8 +6,8 @@
   outline: none;
 }
 
-// Quick View: conventional layout over a quiet blueprint grid.
-:global(html[data-view="quick"]) .main {
+// Fallback page (no 3D): conventional layout over a quiet blueprint grid.
+:global(html[data-view="fallback"]) .main {
   background:
     linear-gradient($color-line 1px, transparent 1px) 0 0 / 80px 80px,
     linear-gradient(90deg, $color-line 1px, transparent 1px) 0 0 / 80px 80px,

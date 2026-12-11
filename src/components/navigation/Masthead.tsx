@@ -6,7 +6,7 @@ import { chapters } from "@/data/chapters";
 import { profile } from "@/data/profile";
 import { useJourney } from "@/hooks/useJourney";
 import { getScrollController } from "@/motion/scroll-controller";
-import { toggleMotion, toggleView } from "./prefs";
+import { MUSIC_TOGGLE_ATTR, toggleMusic } from "@/audio/music";
 import styles from "./Masthead.module.scss";
 
 const navItems = chapters
@@ -22,9 +22,9 @@ function activeNav(chapterIndex: number) {
 
 export function Masthead() {
   const chapterIndex = useJourney((s) => s.chapterIndex, 0);
-  const motionPref = useJourney((s) => s.motion, "on");
-  const view = useJourney((s) => s.view, "explore");
-  const webgl = useJourney((s) => s.webgl, true);
+  const playing = useJourney((s) => s.musicPlaying, false);
+  // The visitor's choice: "on" by default, even before the browser lets it start.
+  const musicOn = useJourney((s) => s.music === "on", true);
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const active = activeNav(chapterIndex);
@@ -38,17 +38,20 @@ export function Masthead() {
   }, [open]);
 
   const toggles = (
-    <>
-      <button type="button" className={styles.toggle} onClick={toggleMotion} aria-pressed={motionPref === "off"}>
-        <span className={styles.toggleDot} data-on={motionPref === "on"} aria-hidden="true" />
-        Motion {motionPref === "on" ? "on" : "off"}
-      </button>
-      {webgl ? (
-        <button type="button" className={styles.toggle} onClick={toggleView} aria-pressed={view === "quick"}>
-          {view === "explore" ? "Quick view" : "Explore city"}
-        </button>
-      ) : null}
-    </>
+    <button
+      type="button"
+      className={styles.toggle}
+      onClick={toggleMusic}
+      aria-pressed={musicOn}
+      {...{ [MUSIC_TOGGLE_ATTR]: "" }}
+    >
+      <span className={styles.eq} data-on={playing} aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+      Music {musicOn ? "on" : "off"}
+    </button>
   );
 
   return (

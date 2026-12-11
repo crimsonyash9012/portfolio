@@ -5,7 +5,7 @@
   inset: 0;
   z-index: $z-canvas;
   height: 100lvh;
-  background: $world-sky;
+  background: $night-sky;
   overflow: clip;
 }
 
@@ -40,6 +40,21 @@
 .installation {
   // Positioned by CSS3DRenderer (absolute, matrix3d). Keep text crisp.
   outline: none;
+  // Boards are lit billboards: dark ink on ivory, whatever the chrome's theme.
+  --c-bg: #f7f7f3;
+  --c-bg-2: #ecedea;
+  --c-surface: #dfe1df;
+  --c-surface-hi: #929a9d;
+  --c-text: #{$world-ink};
+  --c-text-2: #{$world-ink-2};
+  --c-text-3: #6a7378;
+  --c-accent: #8f6224;
+  --c-accent-2: #3d6b64;
+  --c-on-accent: #fbfbf8;
+  --c-line: rgba(22, 27, 29, 0.12);
+  --c-line-strong: rgba(22, 27, 29, 0.26);
+  --c-action-bg: rgba(248, 248, 245, 0.9);
+  color-scheme: light;
 
   // Inset: the canvas covers everything outside the board's face.
   &:focus-visible > * {

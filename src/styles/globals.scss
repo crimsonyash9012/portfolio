@@ -21,24 +21,25 @@
   color-scheme: dark;
 }
 
-// Explore City: the white architectural model. Every token-driven component
-// (masthead, HUD, loader, installations) switches to dark ink on ivory.
+// Explore City at night: the chrome over the city (masthead, HUD, loader) is
+// dark glass with ivory text and a gold accent. The boards are lit billboards
+// and keep their light palette (ExploreWorld.module.scss, .installation).
 html[data-view="explore"] {
-  --c-bg: #f7f7f3;
-  --c-bg-2: #ecedea;
-  --c-surface: #dfe1df;
-  --c-surface-hi: #929a9d;
-  --c-text: #{$world-ink};
-  --c-text-2: #{$world-ink-2};
-  --c-text-3: #6a7378;
-  --c-accent: #8f6224;
-  --c-accent-2: #3d6b64;
-  --c-on-accent: #fbfbf8;
-  --c-line: rgba(22, 27, 29, 0.12);
-  --c-line-strong: rgba(22, 27, 29, 0.26);
-  --c-action-bg: rgba(248, 248, 245, 0.9);
-  color-scheme: light;
-  background: #{$world-sky};
+  --c-bg: #0d1320;
+  --c-bg-2: #141b2a;
+  --c-surface: #1e2738;
+  --c-surface-hi: #5d6a80;
+  --c-text: #f3efe6;
+  --c-text-2: #bcc3cf;
+  --c-text-3: #8c95a5;
+  --c-accent: #e2bf82;
+  --c-accent-2: #8fc1b5;
+  --c-on-accent: #10151f;
+  --c-line: rgba(220, 228, 240, 0.12);
+  --c-line-strong: rgba(220, 228, 240, 0.26);
+  --c-action-bg: rgba(13, 19, 32, 0.7);
+  color-scheme: dark;
+  background: #{$night-sky};
 }
 
 *,
@@ -71,7 +72,7 @@ html.lenis body {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: $font-body;
+  font-family: $font;
   font-size: $fs-body;
   line-height: 1.6;
   font-weight: 400;

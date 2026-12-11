@@ -11,7 +11,7 @@
   width: 22.5rem;
   padding: 0.5rem 0.95rem 0.55rem 0.5rem;
   pointer-events: none;
-  font-family: $font-mono;
+  font-family: $font;
   font-size: $fs-micro;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -35,7 +35,7 @@
     display: none;
   }
 
-  &[data-view="quick"] {
+  &[data-view="fallback"] {
     display: none;
   }
 }
@@ -51,7 +51,7 @@
   border-radius: 50%;
   background: #182126;
   color: #f5f3ee;
-  font-family: $font-display;
+  font-family: $font;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0;
@@ -136,7 +136,7 @@
     display: none;
   }
 
-  &[data-view="quick"] {
+  &[data-view="fallback"] {
     display: none;
   }
 
@@ -169,7 +169,7 @@
   justify-content: center;
   width: 28px;
   height: 30px;
-  font-family: $font-mono;
+  font-family: $font;
   font-size: $fs-micro;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -235,16 +235,36 @@
 
 :global(html[data-view="explore"]) {
   .indicator {
-    background: rgba(248, 248, 245, 0.8);
-    border-color: rgba(157, 163, 163, 0.45);
-    box-shadow: 0 8px 24px rgba(24, 33, 38, 0.08);
+    background: rgba(11, 16, 27, 0.66);
+    border-color: rgba(220, 228, 240, 0.16);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
   }
 
-  .value {
-    color: #182126;
+  .compass {
+    background: #f3efe6;
+    color: #10151f;
+  }
+
+  .rose {
+    border-color: rgba(16, 21, 31, 0.18);
   }
 
   .stationText {
-    background: rgba(248, 248, 245, 0.95);
+    background: rgba(11, 16, 27, 0.9);
+  }
+
+  .stationDot {
+    background: rgba(11, 16, 27, 0.6);
+    border-color: rgba(220, 228, 240, 0.55);
+  }
+
+  .station[aria-current="step"] .stationDot {
+    background: #e2bf82;
+    border-color: #e2bf82;
+    box-shadow: 0 0 0 4px rgba(226, 191, 130, 0.2), 0 0 12px rgba(226, 191, 130, 0.55);
+  }
+
+  .line {
+    background: #e2bf82;
   }
 }

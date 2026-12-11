@@ -18,6 +18,15 @@ test("all external links are https", () => {
   for (const href of links) assert.match(href, /^https:\/\//, href);
 });
 
+test("every GitHub link points to the owner's own account", () => {
+  const links = [
+    ...profileLinks.map((l) => l.href),
+    ...featuredProjects.map((p) => p.repo),
+    ...supportingProjects.flatMap((p) => [p.repo, p.credit?.href]),
+  ].filter((h): h is string => !!h && h.includes("github.com"));
+  for (const href of links) assert.match(href, /^https:\/\/github\.com\/crimsonyash9012(\/|$)/, href);
+});
+
 test("featured projects: Human Atlas and Grounded Document Q&A, unique slugs", () => {
   const slugs = featuredProjects.map((p) => p.slug);
   assert.deepEqual(slugs, ["human-atlas", "grounded-document-qa"]);

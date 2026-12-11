@@ -2,7 +2,8 @@
  * The spatial title: "YASH KUMAR GOLA" as extruded architectural letters
  * standing on the entrance gate's deck, facing the approaching visitor. The
  * camera starts in front of it and passes underneath as the journey begins.
- * Glyphs come from Space Grotesk (OFL), converted by scripts/build-title-font.mjs.
+ * Glyphs come from Satoshi Bold (the site's one family), converted by
+ * scripts/build-title-font.mjs.
  */
 
 import * as THREE from "three";
@@ -17,7 +18,7 @@ export const DECK_TOP = 12.5;
 export function buildTitle(scene: THREE.Scene, road: Road, manager: THREE.LoadingManager, material: THREE.Material, edgeMaterial: THREE.Material) {
   return new Promise<THREE.Group | null>((resolve) => {
     new FontLoader(manager).load(
-      "/fonts/space-grotesk-title.json",
+      "/fonts/satoshi-title.json",
       (font) => {
         const geo = new TextGeometry("YASH KUMAR GOLA", { font, size: 4.4, depth: 1.2, curveSegments: 5, bevelEnabled: false });
         geo.computeBoundingBox();

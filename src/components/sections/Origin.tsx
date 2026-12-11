@@ -6,7 +6,7 @@ import s from "./Sections.module.scss";
 
 export function Origin() {
   return (
-    <section id="about" className={s.chapter} aria-labelledby="about-title" data-quick-chapter="1">
+    <section id="about" className={s.chapter} aria-labelledby="about-title" data-fallback-chapter="1">
       <Stop id="origin" pin length={220} align="right">
         <div className={s.originGrid}>
           <p className={s.eyebrow} data-reveal="track">

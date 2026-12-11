@@ -21,7 +21,7 @@
 }
 
 .mono {
-  font-family: $font-display;
+  font-family: $font;
   font-weight: 600;
   font-size: 0.95rem;
   letter-spacing: 0.08em;
@@ -128,15 +128,51 @@
   }
 }
 
-.toggleDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: $color-text-3;
+// Music: three small equaliser bars that dance while the music plays.
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
 
-  &[data-on="true"] {
-    background: $color-accent-2;
+  span {
+    width: 2px;
+    height: 3px;
+    border-radius: 1px;
+    background: $color-text-3;
+    transition: height 0.3s $ease-out, background 0.3s $ease-out;
   }
+
+  &[data-on="true"] span {
+    background: $color-accent;
+    animation: eq 1.1s ease-in-out infinite alternate;
+
+    &:nth-child(2) {
+      animation-duration: 0.8s;
+      animation-delay: -0.3s;
+    }
+
+    &:nth-child(3) {
+      animation-duration: 1.3s;
+      animation-delay: -0.6s;
+    }
+  }
+}
+
+@keyframes eq {
+  from {
+    height: 3px;
+  }
+
+  to {
+    height: 10px;
+  }
+}
+
+// Reduced motion: still show that the music plays, without the dance.
+:global(html[data-motion="off"]) .eq[data-on="true"] span {
+  animation: none;
+  height: 7px;
 }
 
 .menuButton {
@@ -174,7 +210,7 @@
     display: flex;
     align-items: baseline;
     gap: $space-4;
-    font-family: $font-display;
+    font-family: $font;
     font-size: clamp(2rem, 9vw, 3rem);
     letter-spacing: $tracking-title;
     line-height: 1.15;
@@ -195,7 +231,7 @@
   padding-top: $space-6;
 
   a {
-    font-family: $font-mono;
+    font-family: $font;
     font-size: $fs-micro;
     border-bottom: 1px solid $color-line-strong;
     padding: 0.45rem 0.7rem;
@@ -203,18 +239,20 @@
   }
 }
 
-// Explore City: dark ink over the white architectural model.
+// Explore City at night: ivory type over a soft navy fade, glass controls.
 :global(html[data-view="explore"]) {
   .masthead {
-    background: linear-gradient(to bottom, rgba(231, 233, 232, 0.92), rgba(231, 233, 232, 0));
+    background: linear-gradient(to bottom, rgba(7, 11, 20, 0.86), rgba(7, 11, 20, 0));
   }
 
   .toggle {
-    background: rgba(248, 248, 245, 0.78);
-    border-color: rgba(98, 106, 112, 0.4);
+    background: rgba(13, 19, 32, 0.62);
+    border-color: rgba(220, 228, 240, 0.24);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
   .sheet {
-    background: #f4f4f0;
+    background: #0b1019;
   }
 }
